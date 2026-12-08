@@ -34,7 +34,7 @@ Tips
 
 | Animation | Frames | FPS | Used for |
 |---|---|---|---|
-| `idle` | `boffy_idle_01`, `boffy_idle_02`, `boffy_idle_03`, `boffy_idle_04` | 4 | standing still |
+| `idle` | `boffy_idle_01`, `boffy_idle_02`, `boffy_idle_03`, `boffy_idle_04` | 4 | standing still (pause screen) |
 | `walk` | `boffy_walk_01`, `boffy_walk_02`, `boffy_walk_03`, `boffy_walk_04`, `boffy_walk_05`, `boffy_walk_06` | 10 | moving along the street |
 | `hug` | `boffy_hug_01`, `boffy_hug_02`, `boffy_hug_02` | 6 | Hug button |
 | `five` | `boffy_five_01`, `boffy_five_02`, `boffy_five_02` | 8 | High-five button |

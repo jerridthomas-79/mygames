@@ -648,7 +648,7 @@ def write_docs():
          "### Shared style (already included in every prompt)", "", f"> {STYLE}", "",
          "### Boffy (already included in every Boffy prompt)", "", f"> {BOFFY} {BOFFY_RULES}", ""]
     L += ["## Animations", "", "| Animation | Frames | FPS | Used for |", "|---|---|---|---|"]
-    uses = dict(idle="standing still", walk="moving along the street", hug="Hug button", five="High-five button",
+    uses = dict(idle="standing still (pause screen)", walk="moving along the street", hug="Hug button", five="High-five button",
                 candy="Candy button", cheer="every 5 kids in a row", ouch="bumping into an obstacle",
                 sad="a kid was missed", cry="game over screen", wave="title screen")
     for k, v in ANIMS.items():

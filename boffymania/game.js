@@ -425,8 +425,8 @@
     const x = S.x, y = CFG.boffyY;
     ctx.fillStyle = "#0003"; ctx.beginPath(); ctx.ellipse(x, y, 36, 10, 0, 0, 7); ctx.fill();
     const blink = S.invulnT > 0 && S.hurtT <= 0 && Math.floor(S.invulnT * 12) % 2 === 0;
-    const name = mode === "over" ? "cry" : S.anim;
-    spr(frameOf(name, S.animT), x, y + 4, 1, S.facing, blink ? 0.35 : 1);
+    const name = mode === "over" ? "cry" : mode === "pause" ? "idle" : S.anim;
+    spr(frameOf(name, mode === "pause" ? titleT : S.animT), x, y + 4, 1, S.facing, blink ? 0.35 : 1);
   }
 
   // ---------------------------------------------------------------- HUD + screens

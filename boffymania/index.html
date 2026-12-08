@@ -47,6 +47,7 @@
         <div class="row">
           <button id="scoresBtn">🏆 High scores</button>
           <button id="achBtn">🎖 Badges <span id="achCount"></span></button>
+          <button id="artBtn">🎨 Art</button>
         </div>
         <p id="best" class="small"></p>
       </div>
@@ -104,6 +105,19 @@
         <h2>🎖 Achievements</h2>
         <p id="achSummary" class="small"></p>
         <ul id="achList" class="ach-list"></ul>
+        <button class="backBtn big">Back</button>
+      </div>
+    </div>
+
+    <div id="art" class="screen" hidden>
+      <div class="panel tall art-panel">
+        <div class="art-head">
+          <h2>🎨 Art preview</h2>
+          <button id="artReload" title="Load the pictures again, skipping the browser cache">↻ Reload art</button>
+        </div>
+        <p id="artSummary" class="small"></p>
+        <div id="artTabs" class="tabs" role="tablist"></div>
+        <div id="artBody" class="art-body"></div>
         <button class="backBtn big">Back</button>
       </div>
     </div>

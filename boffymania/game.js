@@ -36,18 +36,28 @@
 
   // ---------------------------------------------------------------- assets
   const img = {};
-  function loadAll() {
-    const keys = Object.keys(A);
-    let left = keys.length;
+  // Loads every picture in the manifest. If the listed file is missing, the same name is tried as
+  // .webp/.jpg/.jpeg too, so art saved in another format still works. bust=true skips the browser cache.
+  const EXTS = ["", ".webp", ".jpg", ".jpeg"];
+  const ORIG = {};
+  function loadOne(k, bust) {
+    const base = (ORIG[k] = ORIG[k] || A[k].file);
+    const stem = base.replace(/\.(png|webp|jpe?g)$/i, "");
     return new Promise((done) => {
-      if (!left) done();
-      for (const k of keys) {
-        const im = new Image();
-        im.onload = im.onerror = () => { if (--left === 0) done(); };
-        im.src = A[k].file;
-        img[k] = im;
-      }
+      let i = 0;
+      const im = new Image();
+      const tryNext = () => {
+        if (i >= EXTS.length) { A[k].missing = true; img[k] = im; return done(); }
+        const f = EXTS[i++] ? stem + EXTS[i - 1] : base;
+        im.onload = () => { A[k].file = f + (bust ? `?v=${bust}` : ""); A[k].missing = false; img[k] = im; done(); };
+        im.onerror = tryNext;
+        im.src = f + (bust ? `?v=${bust}` : "");
+      };
+      tryNext();
     });
+  }
+  function loadAll(bust) {
+    return Promise.all(Object.keys(A).map((k) => loadOne(k, bust))).then(fillDomImages);
   }
   const ok = (k) => img[k] && img[k].complete && img[k].naturalWidth > 0;
   // Draw a sprite by its manifest height, anchored at bottom-center (x, y).
@@ -247,7 +257,7 @@
     } else if (mode === "pause" && (k === "p" || k === "escape")) setMode("play");
     else if (mode === "title" && (k === "enter" || k === " ")) start();
     else if (mode === "over" && (k === "enter" || k === " ") && $("nameForm").hidden) start();
-    else if ((mode === "scores" || mode === "ach") && (k === "escape" || k === "enter")) setMode(backTo);
+    else if ((mode === "scores" || mode === "ach" || mode === "art") && (k === "escape" || k === "enter")) setMode(backTo);
     if (["ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
   });
   addEventListener("keyup", (e) => { keys[e.key] = false; });
@@ -339,6 +349,7 @@
   // ---------------------------------------------------------------- update
   function update(dt) {
     titleT += dt;
+    if (mode === "art") tickArt();
     if (mode !== "pause") tickToast(dt);
     if (mode !== "play") {
       if (mode === "title") scroll += 60 * dt;
@@ -555,6 +566,7 @@
     $("over").hidden = m !== "over";
     $("scores").hidden = m !== "scores";
     $("ach").hidden = m !== "ach";
+    $("art").hidden = m !== "art";
     $("achCount").textContent = achCountText();
     $("stage").classList.toggle("toast-low", m !== "play" && m !== "pause");
     $("hud").hidden = !(m === "play" || m === "pause");
@@ -632,6 +644,7 @@
   $("scoresBtn").onclick = () => showScores("title");
   $("oScoresBtn").onclick = () => showScores("over");
   $("achBtn").onclick = () => showAch("title");
+  $("artBtn").onclick = () => showArt("title");
   document.querySelectorAll(".backBtn").forEach((b) => (b.onclick = () => setMode(backTo)));
   $("clearScores").onclick = () => {
     if (!confirm("Clear all high scores on this device?")) return;
@@ -651,6 +664,86 @@
     $("soundBtn").textContent = `Sound: ${soundOn ? "on" : "off"}`;
   };
   document.addEventListener("visibilitychange", () => { if (document.hidden && mode === "play") setMode("pause"); });
+
+  // ---------------------------------------------------------------- art preview
+  // Shows every picture from the manifest, whether it loaded, its real size, and whether it is still the
+  // generated placeholder (same pixel size as the placeholder) or new art. Animations play on the street.
+  let artTab = "Animations";
+  let artCanvases = [];
+  function artStatus(k) {
+    const a = A[k], im = img[k];
+    if (a.missing || !ok(k)) return ["miss", "missing"];
+    const ph = a.ph || [];
+    const same = im.naturalWidth === ph[0] && im.naturalHeight === ph[1] && /\.png(\?|$)/.test(a.file);
+    return same ? ["ph", "placeholder"] : ["new", "new art"];
+  }
+  function showArt(from) { backTo = from; renderArt(); setMode("art"); }
+  function renderArt() {
+    const keys = Object.keys(A);
+    const counts = { new: 0, ph: 0, miss: 0 };
+    keys.forEach((k) => counts[artStatus(k)[0]]++);
+    $("artSummary").textContent = `${keys.length} pictures · ${counts.new} new art · ${counts.ph} placeholder` + (counts.miss ? ` · ${counts.miss} missing` : "");
+    const cats = ["Animations", ...new Set(keys.map((k) => A[k].cat || "Other")), "All"];
+    const tabs = $("artTabs"); tabs.innerHTML = "";
+    for (const c of cats) {
+      const b = document.createElement("button");
+      b.textContent = c; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", c === artTab);
+      b.onclick = () => { artTab = c; renderArt(); };
+      tabs.append(b);
+    }
+    const body = $("artBody"); body.innerHTML = ""; body.scrollTop = 0;
+    artCanvases = [];
+    body.classList.toggle("anims", artTab === "Animations");
+    if (artTab === "Animations") {
+      for (const [name, an] of Object.entries(ANIMS)) {
+        const card = document.createElement("div"); card.className = "art-card anim-card";
+        const cv = document.createElement("canvas"); cv.width = 240; cv.height = 240;
+        const t = document.createElement("b"); t.textContent = `${name} · ${an.frames.length} frames · ${an.fps} fps`;
+        const strip = document.createElement("div"); strip.className = "strip";
+        const thumbs = an.frames.map((f) => { const im = document.createElement("img"); im.src = A[f]?.file || ""; im.alt = im.title = f; strip.append(im); return im; });
+        card.append(cv, t, strip); body.append(card);
+        artCanvases.push({ cv, an, thumbs });
+      }
+      return;
+    }
+    for (const k of keys) {
+      if (artTab !== "All" && (A[k].cat || "Other") !== artTab) continue;
+      const [cls, label] = artStatus(k);
+      const card = document.createElement("div"); card.className = "art-card";
+      const pic = document.createElement("div"); pic.className = "pic checker";
+      if (cls !== "miss") { const im = document.createElement("img"); im.src = A[k].file; im.alt = k; pic.append(im); }
+      const b = document.createElement("b"); b.textContent = k;
+      const chip = document.createElement("span"); chip.className = `chip ${cls}`; chip.textContent = label;
+      const info = document.createElement("span");
+      info.textContent = cls === "miss" ? A[k].file : `${img[k].naturalWidth}×${img[k].naturalHeight} · ${A[k].desc || ""}`;
+      card.title = `${A[k].file}\n${A[k].desc || ""}`;
+      card.append(pic, b, chip, info); body.append(card);
+    }
+  }
+  function tickArt() {
+    for (const { cv, an, thumbs } of artCanvases) {
+      const c = cv.getContext("2d");
+      const i = Math.floor(titleT * an.fps) % an.frames.length;
+      // a slice of the street behind, then the frame at its in-game size (2x for a sharp canvas)
+      if (ok("bg_street")) {
+        const bg = img.bg_street, sx = bg.naturalWidth * 0.3, sw = bg.naturalWidth * 0.4;
+        c.drawImage(bg, sx, 0, sw, sw, 0, 0, 240, 240);
+      } else { c.fillStyle = "#6c707c"; c.fillRect(0, 0, 240, 240); }
+      const k = an.frames[i];
+      c.fillStyle = "#0003"; c.beginPath(); c.ellipse(120, 222, 44, 12, 0, 0, 7); c.fill();
+      if (ok(k)) {
+        const im = img[k], h = Math.min(220, (A[k].h || 128) * 1.6), w = h * im.naturalWidth / im.naturalHeight;
+        c.drawImage(im, 120 - w / 2, 226 - h, w, h);
+      }
+      thumbs.forEach((t, j) => t.classList.toggle("on", j === i));
+    }
+  }
+  $("artReload").onclick = async () => {
+    $("artReload").disabled = true;
+    await loadAll(Date.now());
+    $("artReload").disabled = false;
+    renderArt();
+  };
 
   // ---------------------------------------------------------------- loop
   function resize() {

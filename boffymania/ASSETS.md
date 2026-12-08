@@ -9,7 +9,11 @@ file with **the same name**. Reload the game: nothing else needs to change.
 1. Start a chat and attach your Boffy reference sheet so every frame matches the same character.
 2. Paste the asset's prompt from the tables below.
 3. Download the PNG. Make sure the background is **transparent** (except `bg_street`).
-4. Save it at the path shown, e.g. `boffymania/assets/boffy/boffy_walk_01.png`.
+4. Save it at the path shown, e.g. `boffymania/assets/boffy/boffy_walk_01.png`. A `.webp` or `.jpg` with the
+   same name also works (the game tries those if the `.png` is missing).
+5. Check it in the game: title screen → **🎨 Art**. Each picture shows *new art*, *placeholder* or *missing*,
+   and the Animations tab plays every animation on the street at game size. **↻ Reload art** picks up
+   files you just replaced without the browser's cached copy.
 
 Tips
 - Any resolution works; the recommended size is listed. The game scales each picture to the height shown in

@@ -10,7 +10,7 @@ html, body {
   width: min(100vw, calc(100vh * 9 / 16)); height: min(100vh, calc(100vw * 16 / 9));
   container-type: size; overflow: hidden; background: #6fc263;
 }
-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
 /* 1cqw = 1% of the game's width, so everything scales with the game */
 #hud {
@@ -130,3 +130,37 @@ button.link { background: none; font-size: 3cqw; opacity: .55; padding: 1cqw; te
 #title .panel { gap: 2cqw; padding: 4.5cqw 5cqw; }
 #title .row button, #over .row button { font-size: 3.6cqw; padding: 2cqw 4cqw; }
 #stage.toast-low .toast { top: auto; bottom: 10cqw; }
+
+/* art preview */
+#art { padding: 4cqw; }
+.art-panel { height: 100%; gap: 2cqw; padding: 4cqw; }
+.art-head { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.art-head h2 { font-size: 6cqw; }
+.art-head button { font-size: 3.4cqw; padding: 1.6cqw 3.5cqw; }
+.tabs { display: flex; gap: 1.2cqw; flex-wrap: wrap; justify-content: center; }
+.tabs button { font-size: 3.1cqw; padding: 1.2cqw 2.8cqw; }
+.tabs button[aria-selected="true"] { background: #2a5fd0; color: #fff; }
+.art-body {
+  flex: 1; min-height: 0; width: 100%; overflow-y: auto; display: grid; gap: 2cqw;
+  grid-template-columns: repeat(3, 1fr); align-content: start; text-align: left;
+}
+.art-body.anims { grid-template-columns: repeat(2, 1fr); }
+.checker {
+  background-color: #fff;
+  background-image: linear-gradient(45deg, #e3e7f0 25%, transparent 25%, transparent 75%, #e3e7f0 75%),
+    linear-gradient(45deg, #e3e7f0 25%, transparent 25%, transparent 75%, #e3e7f0 75%);
+  background-size: 4cqw 4cqw; background-position: 0 0, 2cqw 2cqw;
+}
+.art-card { background: #eef3ff; border-radius: 3cqw; padding: 1.5cqw; display: flex; flex-direction: column; gap: 0.8cqw; min-width: 0; }
+.art-card .pic { border-radius: 2cqw; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.art-card .pic img { max-width: 92%; max-height: 92%; object-fit: contain; }
+.art-card b { font-size: 2.8cqw; overflow-wrap: anywhere; }
+.art-card span { font-size: 2.5cqw; opacity: .75; }
+.chip { align-self: flex-start; font-size: 2.4cqw; font-weight: 800; border-radius: 99px; padding: 0.3cqw 1.8cqw; }
+.chip.new { background: #c9f2cf; color: #11602a; }
+.chip.ph { background: #e1e4ea; color: #5a6170; }
+.chip.miss { background: #ffd1d1; color: #9a1b1b; }
+.anim-card canvas { width: 100%; aspect-ratio: 1; border-radius: 2cqw; background: #6c707c; display: block; }
+.anim-card .strip { display: flex; gap: 0.6cqw; overflow-x: auto; }
+.anim-card .strip img { height: 8cqw; flex: none; border-radius: 1cqw; background: #fff; }
+.anim-card .strip img.on { outline: 0.5cqw solid #2a5fd0; }

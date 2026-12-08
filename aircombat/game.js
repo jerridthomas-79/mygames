@@ -7,6 +7,9 @@
 const W = 360, H = 640;          // game area in game pixels (portrait)
 const STAGE_LEN = 70;            // seconds of waves before the boss
 const SCROLL = 38;               // ocean scroll speed, px/s
+const TURRET_RECOIL_TIME = 0.24;
+const TURRET_RECOIL_DISTANCE = 8;
+const TURRET_MUZZLE = 26;
 const WEAPON_TIME = 20;          // seconds a weapon pickup lasts
 const { ASSETS, MOUNTS, CORES, makePlaceholder } = window.AIRCOMBAT_ASSETS;
 const params = new URLSearchParams(location.search);
@@ -234,7 +237,7 @@ function spawn(type, x, y, extra = {}) {
     score: T.score, r: T.r, layer: T.layer, boss: !!T.boss, fireT: rand(0.8, 2.2) / D(), flash: 0, rot: 0 }, extra);
   if (MOUNTS[T.key]) {
     e.turrets = MOUNTS[T.key].map(([fx, fy], i) => ({ fx, fy, hp: Math.round((T.boss ? 14 : 99) * D()), maxHp: Math.round((T.boss ? 14 : 99) * D()),
-      ang: Math.PI / 2, fireT: rand(1, 2.5) + i * 0.3, flash: 0, dead: false, shield: !T.boss }));
+      ang: Math.PI / 2, fireT: rand(1, 2.5) + i * 0.3, flash: 0, recoil: 0, dead: false, shield: !T.boss }));
   }
   enemies.push(e); return e;
 }
@@ -371,13 +374,17 @@ function updateEnemy(e, dt) {
   (e.turrets || []).forEach(t => {
     if (t.dead) return;
     t.flash = Math.max(0, t.flash - dt);
+    t.recoil = Math.max(0, t.recoil - dt);
     const p = turretPos(e, t), want = aimAt(p.x, p.y);
     let diff = ((want - t.ang + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
     t.ang += clamp(diff, -2.5 * dt, 2.5 * dt);
     t.fireT -= dt;
     if (t.fireT <= 0 && canShoot(p.y > 0 ? p : e) && p.y > 0 && e.t > 2) {
-      if (e.boss && Math.random() < 0.4) [-0.15, 0, 0.15].forEach(o => eShoot(p.x, p.y, t.ang + o, bs * 0.85));
-      else eShoot(p.x + Math.cos(t.ang) * 10, p.y + Math.sin(t.ang) * 10, t.ang, bs * 0.85);
+      t.recoil = TURRET_RECOIL_TIME;
+      const reach = TURRET_MUZZLE - TURRET_RECOIL_DISTANCE;
+      const x = p.x + Math.cos(t.ang) * reach, y = p.y + Math.sin(t.ang) * reach;
+      if (e.boss && Math.random() < 0.4) [-0.15, 0, 0.15].forEach(o => eShoot(x, y, t.ang + o, bs * 0.85));
+      else eShoot(x, y, t.ang, bs * 0.85);
       t.fireT = (e.boss ? rand(1.7, 2.8) : rand(1.8, 2.8)) / d;
     }
   });
@@ -677,15 +684,42 @@ function drawPlayer() {
   spr('player', 0, 0);
   ctx.restore();
 }
+function drawTurret(t, x, y) {
+  const remaining = t.recoil / TURRET_RECOIL_TIME;
+  // A sharp kick followed by a slower return, with the housing fixed to the deck.
+  const kick = TURRET_RECOIL_DISTANCE * remaining ** 2;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(t.ang + Math.PI / 2);
+  const barrelY = SPR.turret_barrel.h / 2 - TURRET_MUZZLE + kick;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(-5, -TURRET_MUZZLE, 10, TURRET_MUZZLE + 2); ctx.clip();
+  spr('turret_barrel', 0, barrelY);
+  if (t.flash > 0) sprFlash('turret_barrel', 0, barrelY, 0, 1, 0.8);
+  ctx.restore();
+  spr('turret', 0, 0);
+  if (t.flash > 0) sprFlash('turret', 0, 0, 0, 1, 0.8);
+  if (remaining > 0.66) {
+    const fade = (remaining - 0.66) / 0.34;
+    ctx.translate(0, -TURRET_MUZZLE + kick);
+    ctx.globalAlpha *= fade;
+    ctx.fillStyle = '#ff8f35';
+    ctx.beginPath();
+    ctx.moveTo(0, -12); ctx.lineTo(2, -5); ctx.lineTo(6, -5); ctx.lineTo(2, -1);
+    ctx.lineTo(0, 2); ctx.lineTo(-2, -1); ctx.lineTo(-6, -5); ctx.lineTo(-2, -5);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff4b4';
+    ctx.beginPath(); ctx.ellipse(0, -3, 2.2, 4, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
 function drawEnemy(e) {
-  const s = SPR[e.key];
   spr(e.key, e.x, e.y, e.rot);
   if (e.flash > 0) sprFlash(e.key, e.x, e.y, e.rot, 1, 0.7);
   (e.turrets || []).forEach(t => {
     const p = turretPos(e, t);
     if (t.dead) { ctx.fillStyle = 'rgba(30,25,20,.8)'; ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2); ctx.fill(); if (Math.random() < 0.3) parts.push({ x: p.x + rand(-3, 3), y: p.y, vx: rand(-10, 10), vy: -30, t: 0, life: 0.6, color: 'rgba(60,60,60,.6)', size: 4 }); return; }
-    spr('turret', p.x, p.y, t.ang + Math.PI / 2);
-    if (t.flash > 0) sprFlash('turret', p.x, p.y, t.ang + Math.PI / 2, 1, 0.8);
+    drawTurret(t, p.x, p.y);
   });
   if (e.boss && e.dying == null && e.t > 0) {
     // boss health bar
@@ -693,7 +727,6 @@ function drawEnemy(e) {
     ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(x - 2, y - 2, bw + 4, 8);
     ctx.fillStyle = '#ff5a5f'; ctx.fillRect(x, y, bw * Math.max(0, e.hp / e.maxHp), 4);
   }
-  void s;
 }
 function txt(t, x, y, size, color = '#fff', align = 'left', weight = 900) {
   ctx.font = `${weight} ${size}px system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;

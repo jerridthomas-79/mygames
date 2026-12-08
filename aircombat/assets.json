@@ -77,9 +77,21 @@
       "height": 20,
       "make_width": 80,
       "make_height": 80,
-      "facing": "gun barrel pointing UP",
-      "description": "Small rotating turret with a centered armored base, one up-pointing barrel, bright metal bevels and an amber indicator.",
-      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: Small rotating turret with a centered armored base, one up-pointing barrel, bright metal bevels and an amber indicator.\n\nOrientation: gun barrel pointing UP.\nImage size: 80x80 pixels (aspect ratio 20:20)."
+      "facing": "barrel opening pointing UP",
+      "description": "Centered graphite and silver armored turret housing with an open front collar and small orange indicators. The long moving barrel is a separate sprite.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: Centered graphite and silver armored turret housing with an open front collar and small orange indicators. The long moving barrel is a separate sprite.\n\nOrientation: barrel opening pointing UP.\nImage size: 80x80 pixels (aspect ratio 20:20)."
+    },
+    {
+      "key": "turret_barrel",
+      "file": "turret_barrel.png",
+      "group": "Enemies",
+      "width": 8,
+      "height": 32,
+      "make_width": 32,
+      "make_height": 128,
+      "facing": "muzzle pointing UP",
+      "description": "Single long cannon barrel with a bright steel spine, ribbed dark recoil sleeve and a squared vented muzzle. Center it lengthwise, with the muzzle at the top edge.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: Single long cannon barrel with a bright steel spine, ribbed dark recoil sleeve and a squared vented muzzle. Center it lengthwise, with the muzzle at the top edge.\n\nOrientation: muzzle pointing UP.\nImage size: 32x128 pixels (aspect ratio 8:32)."
     },
     {
       "key": "boss_bomber",
@@ -115,10 +127,10 @@
       "key": "boss_battleship",
       "file": "boss_battleship.png",
       "group": "Bosses",
-      "width": 140,
-      "height": 320,
-      "make_width": 560,
-      "make_height": 1280,
+      "width": 164,
+      "height": 352,
+      "make_width": 656,
+      "make_height": 1408,
       "facing": "bow (front) pointing DOWN",
       "turret_mounts": [
         [
@@ -146,8 +158,8 @@
           0.86
         ]
       ],
-      "description": "A fictional modern missile cruiser with an angular gray hull, inset launch-cell details and a glowing bridge core at (50%, 50%). Keep six round turret mounts at (50%, 17%), (50%, 29%), (25%, 50%), (75%, 50%), (50%, 74%) and (50%, 86%).",
-      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A fictional modern missile cruiser with an angular gray hull, inset launch-cell details and a glowing bridge core at (50%, 50%). Keep six round turret mounts at (50%, 17%), (50%, 29%), (25%, 50%), (75%, 50%), (50%, 74%) and (50%, 86%).\n\nOrientation: bow (front) pointing DOWN.\nImage size: 560x1280 pixels (aspect ratio 140:320)."
+      "description": "A colossal fictional warship with serrated graphite armor, bright steel edges, glowing furnace vents and an amber bridge core at (50%, 50%). Keep six round turret mounts at (50%, 17%), (50%, 29%), (25%, 50%), (75%, 50%), (50%, 74%) and (50%, 86%).",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A colossal fictional warship with serrated graphite armor, bright steel edges, glowing furnace vents and an amber bridge core at (50%, 50%). Keep six round turret mounts at (50%, 17%), (50%, 29%), (25%, 50%), (75%, 50%), (50%, 74%) and (50%, 86%).\n\nOrientation: bow (front) pointing DOWN.\nImage size: 656x1408 pixels (aspect ratio 164:352)."
     },
     {
       "key": "bullet_player",

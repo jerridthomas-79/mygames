@@ -26,9 +26,10 @@ Tip: use the player sprite as the style reference first, then ask ChatGPT to kee
 | `enemy_ace.png` | Enemies | 32×32 | 128×128 | nose pointing DOWN |
 | `enemy_bomber.png` | Enemies | 64×56 | 256×224 | nose pointing DOWN |
 | `enemy_gunboat.png` | Enemies | 40×72 | 160×288 | bow (front) pointing DOWN |
-| `turret.png` | Enemies | 20×20 | 80×80 | gun barrel pointing UP |
+| `turret.png` | Enemies | 20×20 | 80×80 | barrel opening pointing UP |
+| `turret_barrel.png` | Enemies | 8×32 | 32×128 | muzzle pointing UP |
 | `boss_bomber.png` | Bosses | 200×140 | 800×560 | nose pointing DOWN |
-| `boss_battleship.png` | Bosses | 140×320 | 560×1280 | bow (front) pointing DOWN |
+| `boss_battleship.png` | Bosses | 164×352 | 656×1408 | bow (front) pointing DOWN |
 | `bullet_player.png` | Shots | 6×16 | 24×64 | pointing UP |
 | `bullet_beam.png` | Shots | 10×28 | 40×112 | pointing UP |
 | `missile.png` | Shots | 8×18 | 32×72 | pointing UP |
@@ -136,17 +137,33 @@ Image size: 160x288 pixels (aspect ratio 40:72).
 ### turret.png
 
 - In game: 20×20 px · Make it: **80×80 px**, transparent PNG
-- Facing: gun barrel pointing UP
+- Facing: barrel opening pointing UP
 
 Prompt:
 
 ```
 Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.
 
-Subject: Small rotating turret with a centered armored base, one up-pointing barrel, bright metal bevels and an amber indicator.
+Subject: Centered graphite and silver armored turret housing with an open front collar and small orange indicators. The long moving barrel is a separate sprite.
 
-Orientation: gun barrel pointing UP.
+Orientation: barrel opening pointing UP.
 Image size: 80x80 pixels (aspect ratio 20:20).
+```
+
+### turret_barrel.png
+
+- In game: 8×32 px · Make it: **32×128 px**, transparent PNG
+- Facing: muzzle pointing UP
+
+Prompt:
+
+```
+Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.
+
+Subject: Single long cannon barrel with a bright steel spine, ribbed dark recoil sleeve and a squared vented muzzle. Center it lengthwise, with the muzzle at the top edge.
+
+Orientation: muzzle pointing UP.
+Image size: 32x128 pixels (aspect ratio 8:32).
 ```
 
 ## Bosses
@@ -170,7 +187,7 @@ Image size: 800x560 pixels (aspect ratio 200:140).
 
 ### boss_battleship.png
 
-- In game: 140×320 px · Make it: **560×1280 px**, transparent PNG
+- In game: 164×352 px · Make it: **656×1408 px**, transparent PNG
 - Facing: bow (front) pointing DOWN
 - Turret mounts (x, y as fractions of width/height): (0.5, 0.17), (0.5, 0.29), (0.25, 0.5), (0.75, 0.5), (0.5, 0.74), (0.5, 0.86)
 
@@ -179,10 +196,10 @@ Prompt:
 ```
 Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set in modern Pacific airspace. Detailed late-1990s arcade sprite art, clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.
 
-Subject: A fictional modern missile cruiser with an angular gray hull, inset launch-cell details and a glowing bridge core at (50%, 50%). Keep six round turret mounts at (50%, 17%), (50%, 29%), (25%, 50%), (75%, 50%), (50%, 74%) and (50%, 86%).
+Subject: A colossal fictional warship with serrated graphite armor, bright steel edges, glowing furnace vents and an amber bridge core at (50%, 50%). Keep six round turret mounts at (50%, 17%), (50%, 29%), (25%, 50%), (75%, 50%), (50%, 74%) and (50%, 86%).
 
 Orientation: bow (front) pointing DOWN.
-Image size: 560x1280 pixels (aspect ratio 140:320).
+Image size: 656x1408 pixels (aspect ratio 164:352).
 ```
 
 ## Shots

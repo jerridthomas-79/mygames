@@ -174,13 +174,40 @@ const ASSETS = [
     prompt: 'Fast modern patrol gunboat with a dark steel hull, enclosed angular bridge, navy windows and amber deck markings. Leave a round mount at (50%, 66%).',
     mounts: MOUNTS.enemy_gunboat,
     draw: (g, w, h) => ship(g, w, h, { hull: '#59616b', deck: '#9a8466', top: '#7b858f', blocks: [[0.5, 0.3, 0.46, 0.16], [0.5, 0.2, 0.2, 0.06, '#5b636c']], mounts: MOUNTS.enemy_gunboat, mountR: 0.2 }) },
-  { key: 'turret', file: 'turret.png', w: 20, h: 20, group: 'Enemies', facing: 'gun barrel pointing UP',
-    prompt: 'Small rotating turret with a centered armored base, one up-pointing barrel, bright metal bevels and an amber indicator.',
+  { key: 'turret', file: 'turret.png', w: 20, h: 20, group: 'Enemies', facing: 'barrel opening pointing UP',
+    prompt: 'Centered graphite and silver armored turret housing with an open front collar and small orange indicators. The long moving barrel is a separate sprite.',
     draw: (g, w, h) => {
-      g.strokeStyle = 'rgba(15,20,30,.9)'; g.lineWidth = Math.max(1, w * 0.06);
-      g.fillStyle = '#2f353b'; g.fillRect(w * 0.42, 0, w * 0.16, h * 0.55); g.strokeRect(w * 0.42, 0, w * 0.16, h * 0.55);
-      g.beginPath(); g.arc(w / 2, h * 0.6, w * 0.34, 0, Math.PI * 2); g.fillStyle = '#5a636c'; g.fill(); g.stroke();
-      g.beginPath(); g.arc(w * 0.45, h * 0.55, w * 0.12, 0, Math.PI * 2); g.fillStyle = 'rgba(255,255,255,.25)'; g.fill();
+      g.save(); g.scale(w / 20, h / 20);
+      g.lineJoin = 'round'; g.lineWidth = 0.9; g.strokeStyle = '#07131f';
+      ell(g, 20, 20, 0.5, 0.5, 0.45, 0.45, '#22303c');
+      ell(g, 20, 20, 0.5, 0.5, 0.39, 0.39, '#657780');
+      const steel = g.createLinearGradient(4, 4, 16, 16);
+      steel.addColorStop(0, '#c0cdd0'); steel.addColorStop(0.4, '#657681');
+      steel.addColorStop(1, '#273440');
+      poly(g, 20, 20, [[.25,.25],[.39,.2],[.39,.38],[.61,.38],[.61,.2],[.75,.25],
+        [.84,.47],[.77,.72],[.6,.82],[.4,.82],[.23,.72],[.16,.47]], steel);
+      poly(g, 20, 20, [[.31,.51],[.69,.51],[.66,.68],[.34,.68]], '#151f2a');
+      g.fillStyle = '#ff8f40';
+      g.fillRect(4.5, 7.2, 1.6, 1); g.fillRect(13.9, 7.2, 1.6, 1);
+      g.fillStyle = '#c9d4d4';
+      g.fillRect(6, 13.1, 8, 0.65);
+      g.restore();
+    } },
+  { key: 'turret_barrel', file: 'turret_barrel.png', w: 8, h: 32, group: 'Enemies', facing: 'muzzle pointing UP',
+    prompt: 'Single long cannon barrel with a bright steel spine, ribbed dark recoil sleeve and a squared vented muzzle. Center it lengthwise, with the muzzle at the top edge.',
+    draw: (g, w, h) => {
+      g.save(); g.scale(w / 8, h / 32);
+      g.lineJoin = 'round'; g.lineWidth = 0.8; g.strokeStyle = '#08131f';
+      const metal = g.createLinearGradient(1, 0, 7, 0);
+      metal.addColorStop(0, '#384550'); metal.addColorStop(0.38, '#d3e1df');
+      metal.addColorStop(0.62, '#82949b'); metal.addColorStop(1, '#344652');
+      const barrel = new Path2D('M2 0.7H6L7.2 2V6L6 7.2V19L7 20.2V30.2L6.1 31H1.9L1 30.2V20.2L2 19V7.2L0.8 6V2Z');
+      g.fillStyle = metal; g.fill(barrel); g.stroke(barrel);
+      g.fillStyle = '#192934';
+      g.fillRect(1.6, 2.4, 4.8, 1.2); g.fillRect(1.6, 4.7, 4.8, 1.2);
+      for (let y = 21; y < 31; y += 3) g.fillRect(1.4, y, 5.2, 1.1);
+      g.fillStyle = '#ff9241'; g.fillRect(2, 16.4, 4, 1.2);
+      g.restore();
     } },
 
   // ---------- bosses ----------
@@ -192,10 +219,10 @@ const ASSETS = [
       g.strokeStyle = 'rgba(15,20,30,.9)'; g.lineWidth = 2;
       MOUNTS.boss_bomber.forEach(([x, y]) => { g.beginPath(); g.arc(x * w, y * h, 11, 0, Math.PI * 2); g.fillStyle = '#3d444c'; g.fill(); g.stroke(); });
     } },
-  { key: 'boss_battleship', file: 'boss_battleship.png', w: 140, h: 320, group: 'Bosses', facing: 'bow (front) pointing DOWN',
-    prompt: 'A fictional modern missile cruiser with an angular gray hull, inset launch-cell details and a glowing bridge core at (50%, 50%). Keep six round turret mounts at (50%, 17%), (50%, 29%), (25%, 50%), (75%, 50%), (50%, 74%) and (50%, 86%).',
+  { key: 'boss_battleship', file: 'boss_battleship.png', w: 164, h: 352, group: 'Bosses', facing: 'bow (front) pointing DOWN',
+    prompt: 'A colossal fictional warship with serrated graphite armor, bright steel edges, glowing furnace vents and an amber bridge core at (50%, 50%). Keep six round turret mounts at (50%, 17%), (50%, 29%), (25%, 50%), (75%, 50%), (50%, 74%) and (50%, 86%).',
     mounts: MOUNTS.boss_battleship,
-    draw: (g, w, h) => ship(g, w, h, { hull: '#58606a', deck: '#a08a6a', top: '#7d8791', mountR: 0.11, mounts: MOUNTS.boss_battleship,
+    draw: (g, w, h) => ship(g, w, h, { hull: '#424d5b', deck: '#2b303e', top: '#8e9ba4', mountR: 0.11, mounts: MOUNTS.boss_battleship,
       blocks: [[0.5, 0.5, 0.34, 0.14], [0.5, 0.5, 0.18, 0.07, '#c0392b'], [0.5, 0.39, 0.16, 0.05, '#4b535b'], [0.5, 0.62, 0.16, 0.05, '#4b535b']] }) },
 
   // ---------- shots ----------

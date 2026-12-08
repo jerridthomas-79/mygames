@@ -46,7 +46,9 @@ A vertical scroller: Boffy the blue sloth strolls up the street and every kid on
 - Steer by dragging on the street (or ← →); tap Hug / Five / Candy (or 1 2 3) when a kid is close. The kid's speech bubble glows when Boffy is close enough.
 - Right gift: points and a combo (x2 at 5 in a row, x3 at 10…). Wrong gift: combo lost, try again. Walking past a kid: lose a heart.
 - Pick up candy bags (+3 candy) and the odd heart. Cones, puddles, banana peels and runaway skateboards cost a heart.
-- The street speeds up over time. Best score is saved on the device.
+- The street speeds up over time.
+- **High scores:** top 10 saved on the device. Make the list and you're asked for a name (it remembers the last one). View them from the title or game-over screen.
+- **Achievements:** 17 badges for milestones (first hug/five/candy, 5/10/20 in a row, 25/50 kids in one walk, 1K/5K/10K points, no bumps to 1,000, 5 hearts, 2 minutes walking, 100 hugs and 50 candy bags in total, 10 games). A banner pops up when one unlocks; see them all under Badges. Names live in `tools/make_assets.py`, unlock rules in `RULES` in `game.js`.
 - Tuning values are in `CFG` at the top of `boffymania/game.js`.
 
-**Art:** every sprite is a separate placeholder PNG in `boffymania/assets/`. `boffymania/ASSETS.md` lists all 61 files with a ready-to-paste ChatGPT prompt each. Save a new picture over the old file (same name) and reload. `boffymania/tools/make_assets.py` holds the list and redraws only missing placeholders.
+**Art:** every sprite is a separate placeholder PNG in `boffymania/assets/`. `boffymania/ASSETS.md` lists all 79 files (including one badge per achievement) with a ready-to-paste ChatGPT prompt each. Save a new picture over the old file (same name) and reload. `boffymania/tools/make_assets.py` holds the list and redraws only missing placeholders.

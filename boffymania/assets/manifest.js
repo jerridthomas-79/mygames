@@ -242,6 +242,78 @@ window.BOFFY_ASSETS = {
   "file": "assets/scenery/lamp.png",
   "h": 190
  },
+ "badge_first_hug": {
+  "file": "assets/badges/badge_first_hug.png",
+  "h": 64
+ },
+ "badge_first_five": {
+  "file": "assets/badges/badge_first_five.png",
+  "h": 64
+ },
+ "badge_first_candy": {
+  "file": "assets/badges/badge_first_candy.png",
+  "h": 64
+ },
+ "badge_combo5": {
+  "file": "assets/badges/badge_combo5.png",
+  "h": 64
+ },
+ "badge_combo10": {
+  "file": "assets/badges/badge_combo10.png",
+  "h": 64
+ },
+ "badge_combo20": {
+  "file": "assets/badges/badge_combo20.png",
+  "h": 64
+ },
+ "badge_kids25": {
+  "file": "assets/badges/badge_kids25.png",
+  "h": 64
+ },
+ "badge_kids50": {
+  "file": "assets/badges/badge_kids50.png",
+  "h": 64
+ },
+ "badge_score1000": {
+  "file": "assets/badges/badge_score1000.png",
+  "h": 64
+ },
+ "badge_score5000": {
+  "file": "assets/badges/badge_score5000.png",
+  "h": 64
+ },
+ "badge_score10000": {
+  "file": "assets/badges/badge_score10000.png",
+  "h": 64
+ },
+ "badge_tiptoe": {
+  "file": "assets/badges/badge_tiptoe.png",
+  "h": 64
+ },
+ "badge_big_heart": {
+  "file": "assets/badges/badge_big_heart.png",
+  "h": 64
+ },
+ "badge_marathon": {
+  "file": "assets/badges/badge_marathon.png",
+  "h": 64
+ },
+ "badge_hugs100": {
+  "file": "assets/badges/badge_hugs100.png",
+  "h": 64
+ },
+ "badge_bags50": {
+  "file": "assets/badges/badge_bags50.png",
+  "h": 64
+ },
+ "badge_games10": {
+  "file": "assets/badges/badge_games10.png",
+  "h": 64
+ },
+ "badge_locked": {
+  "file": "assets/badges/badge_locked.png",
+  "h": 64
+ },
  "logo": {
   "file": "assets/ui/logo.png",
   "h": 150
@@ -338,3 +410,90 @@ window.BOFFY_ANIMS = {
   "loop": true
  }
 };
+window.BOFFY_ACHIEVEMENTS = [
+ {
+  "id": "first_hug",
+  "name": "First Hug",
+  "desc": "Give your first hug"
+ },
+ {
+  "id": "first_five",
+  "name": "Up Top!",
+  "desc": "Give your first high five"
+ },
+ {
+  "id": "first_candy",
+  "name": "Sweet Tooth",
+  "desc": "Give your first candy"
+ },
+ {
+  "id": "combo5",
+  "name": "On a Roll",
+  "desc": "Make 5 kids happy in a row"
+ },
+ {
+  "id": "combo10",
+  "name": "Unstoppable",
+  "desc": "Make 10 kids happy in a row"
+ },
+ {
+  "id": "combo20",
+  "name": "Boffymaniac",
+  "desc": "Make 20 kids happy in a row"
+ },
+ {
+  "id": "kids25",
+  "name": "Neighborhood Friend",
+  "desc": "Make 25 kids happy in one walk"
+ },
+ {
+  "id": "kids50",
+  "name": "Street Hero",
+  "desc": "Make 50 kids happy in one walk"
+ },
+ {
+  "id": "score1000",
+  "name": "Rising Star",
+  "desc": "Score 1,000 points"
+ },
+ {
+  "id": "score5000",
+  "name": "Superstar",
+  "desc": "Score 5,000 points"
+ },
+ {
+  "id": "score10000",
+  "name": "Legend",
+  "desc": "Score 10,000 points"
+ },
+ {
+  "id": "tiptoe",
+  "name": "Tiptoe",
+  "desc": "Reach 1,000 points without bumping into anything"
+ },
+ {
+  "id": "big_heart",
+  "name": "Big Heart",
+  "desc": "Have 5 hearts at once"
+ },
+ {
+  "id": "marathon",
+  "name": "Slow and Steady",
+  "desc": "Keep walking for 2 minutes in one go"
+ },
+ {
+  "id": "hugs100",
+  "name": "Hug Machine",
+  "desc": "Give 100 hugs in total"
+ },
+ {
+  "id": "bags50",
+  "name": "Candy Collector",
+  "desc": "Pick up 50 candy bags in total"
+ },
+ {
+  "id": "games10",
+  "name": "Regular",
+  "desc": "Play 10 games"
+ }
+];

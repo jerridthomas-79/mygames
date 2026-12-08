@@ -90,19 +90,113 @@
     miss: () => tone(392, 0.35, "sine", 0.12, 0, 0.6),
     pickup: () => { tone(880, 0.08, "triangle", 0.1); tone(1320, 0.1, "triangle", 0.1, 0.07); },
     empty: () => tone(200, 0.15, "square", 0.05),
+    achieve: () => [0, 4, 7, 12, 16].forEach((s, i) => tone(659 * Math.pow(2, s / 12), 0.18, "sine", 0.1, i * 0.07)),
     over: () => [0, -3, -7, -12].forEach((s, i) => tone(392 * Math.pow(2, s / 12), 0.3, "triangle", 0.12, i * 0.2)),
   };
+
+  // ---------------------------------------------------------------- saved data (this device only)
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full or blocked */ } };
+  const MAX_SCORES = 10;
+  let scores = load("boffy.scores", []);          // [{name, score, kids, combo, date}]
+  let stats = load("boffy.stats", {});            // lifetime totals: games, hugs, fives, candies, bags, kids
+  let unlocked = load("boffy.ach", {});           // {achievementId: unlock time}
+  const ACH = window.BOFFY_ACHIEVEMENTS || [];
+
+  // Unlock rules. g = this walk, t = lifetime totals (including this walk).
+  const RULES = {
+    first_hug:   (g) => g.hugs >= 1,
+    first_five:  (g) => g.fives >= 1,
+    first_candy: (g) => g.candies >= 1,
+    combo5:      (g) => g.bestCombo >= 5,
+    combo10:     (g) => g.bestCombo >= 10,
+    combo20:     (g) => g.bestCombo >= 20,
+    kids25:      (g) => g.kidsHappy >= 25,
+    kids50:      (g) => g.kidsHappy >= 50,
+    score1000:   (g) => g.score >= 1000,
+    score5000:   (g) => g.score >= 5000,
+    score10000:  (g) => g.score >= 10000,
+    tiptoe:      (g) => g.score >= 1000 && g.bumps === 0,
+    big_heart:   (g) => g.lives >= 5,
+    marathon:    (g) => g.t >= 120,
+    hugs100:     (g, t) => t.hugs >= 100,
+    bags50:      (g, t) => t.bags >= 50,
+    games10:     (g, t) => t.games >= 10,
+  };
+  const STAT_KEYS = ["hugs", "fives", "candies", "bags", "kidsHappy"];
+  function lifetime() { // saved totals + this walk so far
+    const t = { games: stats.games || 0 };
+    for (const k of STAT_KEYS) t[k] = (stats[k] || 0) + (S && !S.folded ? S[k] : 0);
+    return t;
+  }
+  function checkAchievements() {
+    const t = lifetime();
+    for (const a of ACH) {
+      if (unlocked[a.id] || !RULES[a.id] || !RULES[a.id](S, t)) continue;
+      unlocked[a.id] = Date.now(); save("boffy.ach", unlocked);
+      S.newAch.push(a.id);
+      toastQueue.push(a);
+    }
+  }
+  const toastQueue = [];
+  let toastT = 0;
+  function tickToast(dt) {
+    if (toastT > 0) { toastT -= dt; if (toastT <= 0) $("toast").hidden = true; return; }
+    const a = toastQueue.shift();
+    if (!a) return;
+    $("toastImg").src = A[`badge_${a.id}`]?.file || "";
+    $("toastName").textContent = a.name;
+    const el = $("toast"); el.hidden = true; void el.offsetWidth; el.hidden = false; // restart animation
+    toastT = 2.6;
+    sfx.achieve();
+  }
+
+  const qualifies = (score) => score > 0 && (scores.length < MAX_SCORES || score > scores[scores.length - 1].score);
+  function addScore(name, g) {
+    const entry = { name, score: g.score, kids: g.kidsHappy, combo: g.bestCombo, date: Date.now() };
+    scores.push(entry);
+    scores.sort((a, b) => b.score - a.score || a.date - b.date);
+    scores = scores.slice(0, MAX_SCORES);
+    save("boffy.scores", scores);
+    return entry;
+  }
+  function renderScores(ol, highlight) {
+    ol.innerHTML = "";
+    scores.forEach((e, i) => {
+      const li = document.createElement("li");
+      if (e === highlight) li.className = "me";
+      const cells = [[`${i + 1}`, "rk"], [e.name, "nm"], [e.score.toLocaleString(), "sc"], [`${e.kids} kids`, "kd"]];
+      for (const [txt, cls] of cells) { const sp = document.createElement("span"); sp.className = cls; sp.textContent = txt; li.append(sp); }
+      li.title = `${new Date(e.date).toLocaleDateString()} · best combo ${e.combo}`;
+      ol.append(li);
+    });
+  }
+  function renderAchievements() {
+    const ul = $("achList"); ul.innerHTML = "";
+    let n = 0;
+    for (const a of ACH) {
+      const got = !!unlocked[a.id]; n += got;
+      const li = document.createElement("li"); li.className = got ? "" : "locked";
+      const im = document.createElement("img"); im.alt = ""; im.src = A[got ? `badge_${a.id}` : "badge_locked"]?.file || "";
+      const d = document.createElement("div"), b = document.createElement("b"), sp = document.createElement("span");
+      b.textContent = a.name; sp.textContent = got ? `${a.desc} · ${new Date(unlocked[a.id]).toLocaleDateString()}` : a.desc;
+      d.append(b, sp); li.append(im, d); ul.append(li);
+    }
+    $("achSummary").textContent = `${n} of ${ACH.length} unlocked`;
+  }
+  const achCountText = () => `${ACH.filter((a) => unlocked[a.id]).length}/${ACH.length}`;
 
   // ---------------------------------------------------------------- state
   let S = null;            // current game, or null on the title screen
   let mode = "loading";    // loading | title | play | pause | over
-  let best = +localStorage.getItem("boffy.best") || 0;
+  let best = Math.max(+localStorage.getItem("boffy.best") || 0, scores[0]?.score || 0);
   let scroll = 0;          // background offset (keeps moving on the title screen)
   let titleT = 0;
 
   function newGame() {
     S = {
       t: 0, speed: CFG.startSpeed, dist: 0, score: 0, kidsHappy: 0, combo: 0, bestCombo: 0,
+      hugs: 0, fives: 0, candies: 0, bags: 0, bumps: 0, newAch: [], saved: false,
       lives: CFG.lives, candy: CFG.candy,
       x: W / 2, targetX: W / 2, dir: 0, facing: false,
       anim: "idle", animT: 0, actT: 0, hurtT: 0, invulnT: 0, sadT: 0,
@@ -142,7 +236,7 @@
   // ---------------------------------------------------------------- input
   const keys = {};
   addEventListener("keydown", (e) => {
-    if (e.repeat) return;
+    if (e.repeat || e.target.tagName === "INPUT") return; // typing a name
     keys[e.key] = true;
     const k = e.key.toLowerCase();
     if (mode === "play") {
@@ -151,7 +245,9 @@
       if (k === "3" || k === "l" || k === "c") act("candy");
       if (k === "p" || k === "escape") setMode("pause");
     } else if (mode === "pause" && (k === "p" || k === "escape")) setMode("play");
-    else if ((mode === "title" || mode === "over") && (k === "enter" || k === " ")) start();
+    else if (mode === "title" && (k === "enter" || k === " ")) start();
+    else if (mode === "over" && (k === "enter" || k === " ") && $("nameForm").hidden) start();
+    else if ((mode === "scores" || mode === "ach") && (k === "escape" || k === "enter")) setMode(backTo);
     if (["ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
   });
   addEventListener("keyup", (e) => { keys[e.key] = false; });
@@ -210,6 +306,7 @@
       return;
     }
     if (kind === "candy") S.candy--;
+    S[{ hug: "hugs", five: "fives", candy: "candies" }[kind]]++;
     kid.state = "happy"; kid.t = 0;
     S.combo++; S.bestCombo = Math.max(S.bestCombo, S.combo); S.kidsHappy++;
     const mult = 1 + Math.floor((S.combo - 1) / CFG.comboStep);
@@ -223,7 +320,7 @@
 
   function hurt(msg) {
     if (S.invulnT > 0) return;
-    S.lives--; S.combo = 0; S.hurtT = CFG.hurtTime; S.invulnT = CFG.invulnTime; S.shake = 12;
+    S.lives--; S.bumps++; S.combo = 0; S.hurtT = CFG.hurtTime; S.invulnT = CFG.invulnTime; S.shake = 12;
     S.anim = "ouch"; S.actT = 0;
     sfx.bump();
     text(msg, S.x, CFG.boffyY - 160, "#ff6b6b");
@@ -242,6 +339,7 @@
   // ---------------------------------------------------------------- update
   function update(dt) {
     titleT += dt;
+    if (mode !== "pause") tickToast(dt);
     if (mode !== "play") {
       if (mode === "title") scroll += 60 * dt;
       if (mode === "over" && S) { S.animT += dt; tickFx(dt); }
@@ -312,7 +410,7 @@
       if (!it.got && Math.abs(it.x - S.x) < 50 && Math.abs(it.y - CFG.boffyY) < 40) {
         it.got = true; sfx.pickup();
         if (it.k === "pickup_heart") { S.lives = Math.min(CFG.maxLives, S.lives + 1); text("+1 heart", it.x, it.y - 80, "#ff8fa3"); }
-        else { S.candy = Math.min(CFG.maxCandy, S.candy + CFG.bagCandy); text(`+${CFG.bagCandy} candy`, it.x, it.y - 80, "#ffb3de"); }
+        else { S.bags++; S.candy = Math.min(CFG.maxCandy, S.candy + CFG.bagCandy); text(`+${CFG.bagCandy} candy`, it.x, it.y - 80, "#ffb3de"); }
         burst(it.x, it.y - 30, "icon_star", 6);
       }
     }
@@ -322,6 +420,7 @@
     S.items = S.items.filter((i) => !i.got && i.y < H + 100);
     S.deco = S.deco.filter((d) => d.y < H + 220);
     tickFx(dt);
+    checkAchievements();
 
     // which animation should Boffy play?
     let want;
@@ -365,7 +464,7 @@
     drawBg();
     if (!S || mode === "title") {
       ctx.restore();
-      spr(frameOf("wave", titleT), W / 2, 455, 1.7);
+      spr(frameOf("wave", titleT), W / 2, 410, 1.45);
       return;
     }
 
@@ -454,6 +553,10 @@
     $("title").hidden = m !== "title";
     $("pause").hidden = m !== "pause";
     $("over").hidden = m !== "over";
+    $("scores").hidden = m !== "scores";
+    $("ach").hidden = m !== "ach";
+    $("achCount").textContent = achCountText();
+    $("stage").classList.toggle("toast-low", m !== "play" && m !== "pause");
     $("hud").hidden = !(m === "play" || m === "pause");
     $("actions").hidden = !(m === "play" || m === "pause");
     $("best").textContent = best ? `Best: ${best.toLocaleString()}` : "";
@@ -471,16 +574,71 @@
 
   function gameOver() {
     S.score = Math.floor(S.score);
+    S.anim = "cry"; S.animT = 0; S.hurtT = 0; S.invulnT = 0;
+    checkAchievements(); // final score / totals
+    // fold this walk into the lifetime totals
+    stats.games = (stats.games || 0) + 1;
+    for (const k of STAT_KEYS) stats[k] = (stats[k] || 0) + S[k];
+    save("boffy.stats", stats);
+    S.folded = true;
+    checkAchievements(); // "play 10 games"
+
     const isBest = S.score > best;
     if (isBest) { best = S.score; localStorage.setItem("boffy.best", best); }
     $("oScore").textContent = S.score.toLocaleString();
     $("oKids").textContent = S.kidsHappy;
     $("oCombo").textContent = S.bestCombo;
     $("oBest").textContent = isBest ? "New best score!" : `Best: ${best.toLocaleString()}`;
-    S.anim = "cry"; S.animT = 0; S.hurtT = 0; S.invulnT = 0;
+
+    const canSave = qualifies(S.score);
+    $("nameForm").hidden = !canSave;
+    $("oTable").hidden = true;
+    if (canSave) $("nameInput").value = localStorage.getItem("boffy.name") || "";
+
+    const oa = $("oAch"); oa.innerHTML = "";
+    oa.hidden = !S.newAch.length;
+    if (S.newAch.length) {
+      oa.append("New: ");
+      for (const id of S.newAch) {
+        const im = document.createElement("img"); im.src = A[`badge_${id}`]?.file || "";
+        im.alt = im.title = ACH.find((a) => a.id === id)?.name || id; oa.append(im);
+      }
+    }
     sfx.over();
     setMode("over");
+    if (canSave && matchMedia("(hover: hover)").matches) setTimeout(() => $("nameInput").focus(), 50);
   }
+
+  $("nameForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!S || S.saved) return;
+    const name = $("nameInput").value.replace(/\s+/g, " ").trim().slice(0, 12) || "Boffy fan";
+    localStorage.setItem("boffy.name", name);
+    const entry = addScore(name, S);
+    S.saved = true;
+    $("nameInput").blur();
+    $("nameForm").hidden = true;
+    renderScores($("oTable"), entry);
+    $("oTable").hidden = false;
+  });
+
+  let backTo = "title";
+  function showScores(from) {
+    backTo = from; renderScores($("scoreTable"));
+    $("noScores").hidden = scores.length > 0; $("clearScores").hidden = !scores.length;
+    setMode("scores");
+  }
+  function showAch(from) { backTo = from; renderAchievements(); setMode("ach"); }
+  $("scoresBtn").onclick = () => showScores("title");
+  $("oScoresBtn").onclick = () => showScores("over");
+  $("achBtn").onclick = () => showAch("title");
+  document.querySelectorAll(".backBtn").forEach((b) => (b.onclick = () => setMode(backTo)));
+  $("clearScores").onclick = () => {
+    if (!confirm("Clear all high scores on this device?")) return;
+    scores = []; save("boffy.scores", scores);
+    best = 0; localStorage.removeItem("boffy.best");
+    showScores(backTo);
+  };
 
   $("playBtn").onclick = start;
   $("againBtn").onclick = start;

@@ -44,6 +44,10 @@
         <p class="small">Steer close to a kid and tap what they ask for. Grab candy bags, dodge cones, puddles and skateboards. Don't walk past a kid empty-handed!</p>
         <p class="small keys">Keys: ← → to move · 1 2 3 (or J K L) to give · P to pause</p>
         <button id="playBtn" class="big">Play</button>
+        <div class="row">
+          <button id="scoresBtn">🏆 High scores</button>
+          <button id="achBtn">🎖 Badges <span id="achCount"></span></button>
+        </div>
         <p id="best" class="small"></p>
       </div>
     </div>
@@ -66,9 +70,47 @@
           <div><b id="oCombo">0</b><span>best combo</span></div>
         </div>
         <p id="oBest" class="small"></p>
+        <form id="nameForm" class="name-form" hidden>
+          <label for="nameInput">You made the high scores! Enter your name:</label>
+          <div class="row">
+            <input id="nameInput" maxlength="12" autocomplete="nickname" enterkeyhint="done" placeholder="Your name" required>
+            <button type="submit" id="saveBtn">Save</button>
+          </div>
+        </form>
+        <ol id="oTable" class="score-table" hidden></ol>
+        <div id="oAch" class="new-ach" hidden></div>
         <button id="againBtn" class="big">Play again</button>
-        <button id="menuBtn">Title</button>
+        <div class="row">
+          <button id="menuBtn">Title</button>
+          <button id="oScoresBtn">🏆 High scores</button>
+        </div>
       </div>
+    </div>
+
+    <div id="scores" class="screen" hidden>
+      <div class="panel tall">
+        <h2>🏆 High scores</h2>
+        <ol id="scoreTable" class="score-table"></ol>
+        <p id="noScores" class="small">No scores yet. Go make some kids happy!</p>
+        <div class="row">
+          <button class="backBtn big">Back</button>
+        </div>
+        <button id="clearScores" class="link">Clear high scores</button>
+      </div>
+    </div>
+
+    <div id="ach" class="screen" hidden>
+      <div class="panel tall">
+        <h2>🎖 Achievements</h2>
+        <p id="achSummary" class="small"></p>
+        <ul id="achList" class="ach-list"></ul>
+        <button class="backBtn big">Back</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" hidden aria-live="polite">
+      <img id="toastImg" alt="">
+      <div><small>Achievement unlocked!</small><b id="toastName"></b></div>
     </div>
 
     <div id="loading" class="screen"><p>Loading…</p></div>

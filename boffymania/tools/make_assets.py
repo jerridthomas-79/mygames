@@ -183,6 +183,35 @@ add("bush", "scenery", "Scenery", (192, 192), 70, "Flower bush on the grass edge
 add("lamp", "scenery", "Scenery", B, 190, "Street lamp on the sidewalk edge",
     "a friendly old-fashioned street lamp, dark teal post, warm glowing lamp", dict(sc="lamp"), BR)
 
+# ---- Achievement badges -------------------------------------------------
+# id, name, how to unlock, badge color, badge symbol (icon name or short text)
+# The game reads names/descriptions from here (via manifest.js); the unlock rules live in game.js.
+ACHIEVEMENTS = [
+    ("first_hug",   "First Hug",          "Give your first hug",                         (235, 80, 110), "heart",  "a red heart"),
+    ("first_five",  "Up Top!",            "Give your first high five",                   (250, 190, 50), "hand",   "an open hand"),
+    ("first_candy", "Sweet Tooth",        "Give your first candy",                       (245, 120, 180), "candy", "a wrapped candy"),
+    ("combo5",      "On a Roll",          "Make 5 kids happy in a row",                  (90, 170, 240), "5",      "the number 5"),
+    ("combo10",     "Unstoppable",        "Make 10 kids happy in a row",                 (60, 120, 230), "10",     "the number 10"),
+    ("combo20",     "Boffymaniac",        "Make 20 kids happy in a row",                 (120, 70, 210), "20",     "the number 20"),
+    ("kids25",      "Neighborhood Friend", "Make 25 kids happy in one walk",             (90, 190, 110), "25",     "a smiling kid face with the number 25"),
+    ("kids50",      "Street Hero",        "Make 50 kids happy in one walk",              (40, 150, 80), "50",      "a little superhero cape with the number 50"),
+    ("score1000",   "Rising Star",        "Score 1,000 points",                          (250, 200, 60), "star",   "a single gold star"),
+    ("score5000",   "Superstar",          "Score 5,000 points",                          (250, 160, 40), "5K",     "two gold stars and the text 5K"),
+    ("score10000",  "Legend",             "Score 10,000 points",                         (230, 110, 30), "10K",    "a golden crown and the text 10K"),
+    ("tiptoe",      "Tiptoe",             "Reach 1,000 points without bumping into anything", (120, 200, 200), "✓", "a little feather"),
+    ("big_heart",   "Big Heart",          "Have 5 hearts at once",                       (220, 50, 70), "heart",   "a big glowing heart with a plus sign"),
+    ("marathon",    "Slow and Steady",    "Keep walking for 2 minutes in one go",        (150, 120, 90), "2:00",   "a small stopwatch"),
+    ("hugs100",     "Hug Machine",        "Give 100 hugs in total",                      (240, 100, 150), "100",   "two arms hugging a heart with the number 100"),
+    ("bags50",      "Candy Collector",    "Pick up 50 candy bags in total",              (200, 140, 90), "bag",    "a candy bag"),
+    ("games10",     "Regular",            "Play 10 games",                               (110, 130, 160), "10",    "a little street sign with the number 10"),
+]
+for aid, name, how, col, sym, look in ACHIEVEMENTS:
+    add(f"badge_{aid}", "badges", "Achievements", (128, 128), 64, f"Badge: {name} ({how.lower()})",
+        f"a round shiny achievement medal badge with a short red-and-blue ribbon on top, a colorful medal face "
+        f"(rgb{col}) showing {look}, gold rim, glossy", dict(badge=(col, sym)), (256, 256))
+add("badge_locked", "badges", "Achievements", (128, 128), 64, "Badge: not unlocked yet",
+    "a round grey achievement medal badge with a short grey ribbon, a big question mark in the middle, slightly faded", dict(badge=((170, 170, 180), "?")), (256, 256))
+
 # ---- UI -----------------------------------------------------------------
 add("logo", "ui", "UI", (512, 192), 150, "Title logo 'Boffymania'",
     "game title logo reading exactly 'Boffymania' in chunky rounded bubbly letters, white letters with royal-blue outline, "
@@ -591,6 +620,29 @@ def draw_logo(size):
     return _finish(im, size, outline=5)
 
 
+def draw_badge(spec, size):
+    from PIL import ImageFont
+    col, sym = spec
+    im, d = _img((128, 128))
+    for sx, c in ((-1, (220, 60, 70)), (1, (60, 110, 220))):
+        d.polygon([tuple(S(64 + sx * 4, 2)), tuple(S(64 + sx * 26, 2)), tuple(S(64 + sx * 14, 40)), tuple(S(64 - sx * 6, 40))], fill=c)
+    ell(d, 64, 72, 52, 52, (240, 190, 60))
+    ell(d, 64, 72, 44, 44, col)
+    ell(d, 50, 56, 14, 8, tuple(min(255, c + 50) for c in col))
+    icon = {"heart": lambda: draw_icon("heart", (60, 60)), "hand": lambda: draw_icon("hand", (60, 60)),
+            "candy": lambda: draw_icon("candy", (64, 64)), "star": lambda: draw_icon("star", (60, 60)),
+            "bag": lambda: draw_item("bag", (60, 60))}.get(sym)
+    if icon:
+        ic = icon().resize((60 * SS, 60 * SS))
+        im.alpha_composite(ic, (34 * SS, 42 * SS))
+    else:
+        fp = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+        n = 40 if len(sym) <= 2 else 26 if len(sym) == 3 else 22
+        font = ImageFont.truetype(fp, n * SS) if os.path.exists(fp) else ImageFont.load_default()
+        d.text(S(64, 74), sym, font=font, anchor="mm", fill=(255, 255, 255), stroke_width=3 * SS, stroke_fill=(40, 40, 60))
+    return _finish(im, size, outline=4)
+
+
 def draw(a):
     s, sp = a["size"], a["draw"]
     if "kid" in sp: return draw_kid(sp["kid"], sp["state"], s)
@@ -600,6 +652,7 @@ def draw(a):
     if "sc" in sp: return draw_sc(sp["sc"], s)
     if sp.get("bg"): return draw_bg(s)
     if sp.get("logo"): return draw_logo(s)
+    if "badge" in sp: return draw_badge(sp["badge"], s)
     return draw_boffy(sp, s)
 
 
@@ -621,7 +674,8 @@ def write_manifest():
           "// h = height in game pixels (the game is 540x960). Any image resolution works;\n"
           "// it is scaled to this height, keeping its shape, anchored at the bottom center.\n"
           f"window.BOFFY_ASSETS = {json.dumps(data, indent=1)};\n"
-          f"window.BOFFY_ANIMS = {json.dumps(ANIMS, indent=1)};\n")
+          f"window.BOFFY_ANIMS = {json.dumps(ANIMS, indent=1)};\n"
+          f"window.BOFFY_ACHIEVEMENTS = {json.dumps([dict(id=a[0], name=a[1], desc=a[2]) for a in ACHIEVEMENTS], indent=1)};\n")
     open(os.path.join(ASSET_DIR, "manifest.js"), "w").write(js)
 
 

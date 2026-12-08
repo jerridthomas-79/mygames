@@ -39,6 +39,61 @@ A flick-and-merge game: swipe up to slide an item across a table; two of the sam
 
 ---
 
+# Now Playing Visualizer (`visualizer/`)
+
+A full-screen music visualizer for whatever is playing on Spotify. Open `/visualizer/` on the Pages site.
+
+- Listens through the microphone, so it reacts to the real music (Spotify does not let web pages read its audio).
+- Four styles: Halo, Skyline, Waves, Tunnel. Tap the screen to switch.
+- Sensitivity slider in Settings; keeps the screen awake while running.
+- Optional Spotify connection (shared, see below) shows the song, artist, album art and progress, and takes its colours from the album art.
+
+---
+
+# Boombox (`boombox/`)
+
+Your Spotify playlists as cassette cases stacked spine-out in a tape crate. Drag a case (hold, then drag, on a phone) or tap it to put it in the boombox, and it plays on your Spotify app.
+
+- Keys: previous, play, next, stop (pause), eject. Knobs: volume and tuning (scrub through the song). Switches: shuffle and repeat.
+- The tuner display shows the artist and song, and its needle follows the song's progress.
+- Meter bridge: two glowing analog VU meters and a 10-band LED EQ (`boombox/meters.js`). Spotify doesn't let web pages hear its audio, so by default they move to a simulated beat that follows play and pause; Settings can switch them to the microphone for real levels.
+- Uses the shared Spotify connection (see below). Playback control needs Spotify Premium and an open Spotify app (phone, computer or speaker).
+- Try it without Spotify: open `/boombox/?demo` or tap "Just look around".
+- All graphics are placeholders. `boombox/ASSETS.md` (and `boombox/assets/asset-map.json`) lists every graphic file with its repo path and rules; positions live in `boombox/layout.js`.
+
+---
+
+# Shared Spotify connection (`spotify/`)
+
+Every page signs in to Spotify through `spotify/spotify.js`, so the Client ID and the sign-in are saved once (in the browser's localStorage) and work on all mygames pages, including in other tabs.
+
+- `/spotify/` is the connection page: shows who is connected, holds the Client ID, and is the **only Redirect URI** to add in the Spotify dashboard: `https://<your-pages-site>/mygames/spotify/`.
+- New pages: add `<script src="../spotify/spotify.js"></script>` and use `MyGamesSpotify.connected()`, `.login()`, `.api(method, path, body)` and `.onChange(fn)`. If a new page needs another Spotify permission, add it to `SCOPES` in `spotify/spotify.js` (people then reconnect once).
+
+---
+
+# Aircombat (`aircombat/`)
+
+A vertical-scrolling WWII-era arcade shooter over the Pacific. Play at `/aircombat/` on the Pages site.
+
+- Energy bar instead of lives: it drains slowly, hits take a chunk, pickups refill it
+- Loop (barrel roll) to dodge, Thunder attack to clear the screen (costs energy)
+- Supply badges you shoot to change: Spread, Rapid, Beam, Homing, Energy, Bonus
+- Red ace squadrons drop a pickup if you down all five
+- Stages end with a boss: a giant bomber (odd stages) or a battleship (even stages); destroy the turrets first
+- Keyboard (arrows/WASD, Space fire, X loop, C thunder, P pause, M mute) or touch (drag to fly and fire)
+- Practice: `?stage=2` starts on stage 2, `?skip=69` jumps to the boss
+
+## Art assets
+Every sprite is listed in `aircombat/assets.js` and saved as a PNG in `aircombat/assets/`.
+- `aircombat/assets.html`: gallery with sizes and a ready-made image prompt for each asset
+- `aircombat/ASSETS.md` / `aircombat/assets.json`: the asset list and prompts
+- `aircombat/aircombat-assets.zip`: list + prompts + all current PNGs, to hand to ChatGPT
+
+To swap in new art, replace a PNG in `aircombat/assets/` with the same file name (4× the in-game size, transparent background, same facing direction). If you change `assets.js`, run `node aircombat/tools/export-assets.js` to refresh the list and zip (add `--png` to also rewrite the stand-in PNGs).
+
+---
+
 # Boffymania (`boffymania/`)
 
 A vertical scroller: Boffy the blue sloth strolls up the street and every kid on the sidewalk wants a **hug**, a **high five** or **candy**. Play at `/boffymania/` on the Pages site.

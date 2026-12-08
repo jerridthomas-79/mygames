@@ -106,4 +106,4 @@ Top-down candy grab: Boffy the blue sloth roams the playroom floor grabbing cand
 - **🎨 Art** on the title screen previews every picture (new art / placeholder / missing) and plays each animation.
 - Tuning values are in `CFG` and `levelCfg()` at the top of `boffymania/game.js`.
 
-**Art:** every sprite is a separate placeholder PNG in `boffymania/assets/`. `boffymania/ASSETS.md` lists all 59 files with a ready-to-paste ChatGPT prompt each (toys are generic, with no brand names or logos). Save a new picture over the old file (same name; `.png`, `.webp` or `.jpg`) and reload. `boffymania/tools/make_assets.py` holds the list and redraws only missing placeholders.
+**Art:** every sprite is a separate placeholder PNG in `boffymania/assets/`. `boffymania/ASSETS.md` lists all 64 files with a ready-to-paste ChatGPT prompt each (toys are generic, with no brand names or logos). Save a new picture over the old file (same name; `.png`, `.webp` or `.jpg`) and reload. `boffymania/tools/make_assets.py` holds the list and redraws only missing placeholders.

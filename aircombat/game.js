@@ -1,4 +1,4 @@
-/* Aircombat: a vertical-scrolling WWII-era arcade shooter.
+/* Aircombat: a vertical-scrolling modern-jet arcade shooter.
  * All art comes from assets.js (stand-ins) or assets/*.png (if present).
  */
 (() => {
@@ -491,7 +491,7 @@ function update(dt) {
   if (S.phase === 'waves') {
     S.waveT -= dt;
     if (S.waveT <= 0) { spawnWave(); S.waveT = rand(1.9, 3.3) / Math.sqrt(D()); }
-    if (S.stageT > STAGE_LEN) { S.phase = 'warning'; S.phaseT = 4; banner('WARNING', S.stage % 2 ? 'Giant bomber incoming' : 'Battleship ahead', 3.6); sfx.warn(); }
+    if (S.stageT > STAGE_LEN) { S.phase = 'warning'; S.phaseT = 4; banner('WARNING', S.stage % 2 ? 'Heavy jet bomber inbound' : 'Missile cruiser ahead', 3.6); sfx.warn(); }
   } else if (S.phase === 'warning') {
     S.phaseT -= dt; if (S.phaseT <= 0) { spawnBoss(); S.phase = 'boss'; }
   } else if (S.phase === 'boss') {
@@ -658,6 +658,22 @@ function drawPlayer() {
     const k = 1 - P.loopT / 1.1;
     ctx.scale(Math.cos(k * Math.PI * 2) * (1 + lift * 0.35), 1 + lift * 0.35);
   } else ctx.scale(1 - Math.abs(P.tilt) * 0.18, 1);
+  if (SPR.player.custom) {
+    const flicker = 2 * Math.sin(performance.now() / 34);
+    for (const x of [-2.3, 2.3]) {
+      const flame = ctx.createLinearGradient(0, 17, 0, 25 + flicker);
+      flame.addColorStop(0, '#efffff');
+      flame.addColorStop(0.24, '#83f6ff');
+      flame.addColorStop(0.56, '#508fffbb');
+      flame.addColorStop(1, '#7357f000');
+      ctx.fillStyle = flame;
+      ctx.beginPath();
+      ctx.moveTo(x - 2, 17);
+      ctx.lineTo(x + 2, 17);
+      ctx.lineTo(x, 25 + flicker);
+      ctx.fill();
+    }
+  }
   spr('player', 0, 0);
   ctx.restore();
 }
@@ -686,6 +702,10 @@ function txt(t, x, y, size, color = '#fff', align = 'left', weight = 900) {
   ctx.strokeText(t, x, y); ctx.fillStyle = color; ctx.fillText(t, x, y);
 }
 function drawHud() {
+  ctx.fillStyle = 'rgba(5,18,32,.85)';
+  ctx.fillRect(46, 6, W - 52, 43);
+  ctx.strokeStyle = '#6bb9ce77'; ctx.lineWidth = 1;
+  ctx.strokeRect(46.5, 6.5, W - 53, 42);
   txt(S.score.toLocaleString(), 52, 18, 16);
   txt('HI ' + Math.max(hi, S.score).toLocaleString(), W / 2 + 30, 18, 12, '#ffe680', 'center');
   txt('STAGE ' + S.stage, W - 10, 18, 12, '#bfe8ff', 'right');
@@ -695,6 +715,8 @@ function drawHud() {
   ctx.fillStyle = en > 0.5 ? '#3fd16a' : en > 0.25 ? '#ffd23f' : (Math.floor(performance.now() / 200) % 2 ? '#ff4040' : '#a01818');
   ctx.fillRect(ex, ey, ew * en, eh);
   ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(ex, ey, ew * en, 3);
+  ctx.fillStyle = 'rgba(5,18,32,.42)';
+  for (let i = 1; i < 10; i++) ctx.fillRect(ex + i * ew / 10 - 0.5, ey, 1, eh);
   txt('ENERGY', ex + ew + 6, ey + 5, 9, '#fff', 'left', 800);
   // weapon
   const wpn = WEAPONS[P.weapon];

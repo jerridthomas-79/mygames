@@ -13,7 +13,7 @@ const OUT = path.join(ROOT, 'assets');
 const writePng = process.argv.includes('--png');
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.AIRCOMBAT_CHROMIUM ? { executablePath: process.env.AIRCOMBAT_CHROMIUM } : {});
   const page = await browser.newPage();
   await page.goto('file://' + path.join(ROOT, 'assets.html'));
   const data = await page.evaluate(() => {
@@ -39,15 +39,15 @@ const writePng = process.argv.includes('--png');
 
   const md = [];
   md.push('# Aircombat – art asset list', '');
-  md.push('Every picture used by the game. Make each one as a **transparent PNG** at the "Make it" size (4× the in-game size),',
+  md.push('Every picture used by the game. Make each one as a **PNG with alpha** (ocean tile is opaque) at the "Make it" size (4× the in-game size),',
     'keep the same proportions and facing direction, and save it with the exact file name into `aircombat/assets/`.',
     'The game draws every picture at its in-game size, so a bigger, sharper image simply looks better.', '');
   md.push('## How to use with ChatGPT', '',
-    '1. Upload this file and the current stand-in PNG of the asset you want (they are in the `assets/` folder of this zip).',
+    '1. Upload this file and the current PNG of the asset you want (they are in the `assets/` folder of this zip).',
     '2. Paste the prompt for that asset. Ask for one image at a time.',
     '3. Check the background is transparent and the nose / front faces the listed direction.',
     '4. Save it with the same file name and replace the old one in `aircombat/assets/`.', '',
-    'Tip: do the player plane first, then ask ChatGPT to keep "the same art style as the player plane" for the rest so everything matches.', '');
+    'Tip: use the player sprite as the style reference first, then ask ChatGPT to keep "the same art style as the player plane" for the rest so everything matches.', '');
   md.push('## Shared style (already included in each prompt below)', '', '> ' + data.STYLE, '');
   md.push('## Summary', '', '| File | Group | In game | Make it | Facing |', '|---|---|---|---|---|');
   data.items.forEach(a => md.push(`| \`${a.file}\` | ${a.group} | ${a.width}×${a.height} | ${a.make_width}×${a.make_height} | ${a.facing} |`));
@@ -55,7 +55,7 @@ const writePng = process.argv.includes('--png');
   let group = '';
   data.items.forEach(a => {
     if (a.group !== group) { group = a.group; md.push(`## ${group}`, ''); }
-    md.push(`### ${a.file}`, '', `- In game: ${a.width}×${a.height} px · Make it: **${a.make_width}×${a.make_height} px**, transparent PNG`, `- Facing: ${a.facing}`);
+    md.push(`### ${a.file}`, '', `- In game: ${a.width}×${a.height} px · Make it: **${a.make_width}×${a.make_height} px**, ${a.key === 'ocean_tile' ? 'opaque PNG' : 'transparent PNG'}`, `- Facing: ${a.facing}`);
     if (a.turret_mounts) md.push(`- Turret mounts (x, y as fractions of width/height): ${a.turret_mounts.map(([x, y]) => `(${x}, ${y})`).join(', ')}`);
     md.push('', 'Prompt:', '', '```', a.prompt, '```', '');
   });

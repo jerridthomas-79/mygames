@@ -17,8 +17,8 @@
 
 const STYLE =
   'Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up ' +
-  'set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, ' +
-  'clean dark outline, soft top-left lighting, saturated colors. Original fictional design: ' +
+  'set in modern Pacific airspace. Detailed late-1990s arcade sprite art, ' +
+  'clean dark outline, soft top-left lighting, saturated colors. Use fictional liveries: ' +
   'no real national insignia, no text, no logos. Centered, filling the frame, on a fully ' +
   'transparent background (PNG with alpha), with no shadow and no border.';
 
@@ -157,25 +157,25 @@ const CORES = { boss_bomber: [0.5, 0.55], boss_battleship: [0.5, 0.5] };
 const ASSETS = [
   // ---------- player ----------
   { key: 'player', file: 'player.png', w: 48, h: 48, group: 'Player', facing: 'nose pointing UP',
-    prompt: "The player's fighter plane: a sleek single-engine propeller fighter, polished silver-blue metal, bright yellow wing tips, a small yellow chevron on each wing, clear bubble canopy, blurred spinning propeller at the nose.",
+    prompt: 'F-15 Eagle player jet in polished silver-blue with a cyan canopy, amber wingtips, swept wings and two visible engines and tail fins.',
     draw: (g, w, h) => plane(g, w, h, { body: '#a9c0d8', wing: '#87a2c0', accent: '#ffd23f', canopy: '#bfe8ff', mark: '#ffd23f' }) },
 
   // ---------- enemies ----------
   { key: 'enemy_fighter', file: 'enemy_fighter.png', w: 32, h: 32, group: 'Enemies', facing: 'nose pointing DOWN',
-    prompt: 'A small enemy propeller fighter of the fictional "Iron Fleet": olive green and dark gray camouflage, orange triangle-in-circle emblem on each wing, dark canopy.',
+    prompt: 'Su-35-inspired Flanker in olive and slate camouflage with separated twin engines, a long pointed nose and amber wingtips.',
     draw: (g, w, h) => flipped(g, w, h, () => plane(g, w, h, { body: '#5f6f4a', wing: '#4c5a3b', accent: '#2c3326', canopy: '#2a3a4a', mark: '#ff8a2a' })) },
   { key: 'enemy_ace', file: 'enemy_ace.png', w: 32, h: 32, group: 'Enemies', facing: 'nose pointing DOWN',
-    prompt: 'An elite enemy "ace" fighter: same shape as a small propeller fighter but painted glossy crimson red with black wing tips and white trim, menacing look.',
+    prompt: 'Su-57-inspired ace in scarlet and charcoal with bright silver trim, angular wings and two exposed engine exhausts.',
     draw: (g, w, h) => flipped(g, w, h, () => plane(g, w, h, { body: '#d23b3b', wing: '#b02a2a', accent: '#1d1d1d', canopy: '#2a3a4a', mark: '#ffe066' })) },
   { key: 'enemy_bomber', file: 'enemy_bomber.png', w: 64, h: 56, group: 'Enemies', facing: 'nose pointing DOWN',
-    prompt: 'A medium twin-engine enemy bomber: wide straight wings with two propeller engines, long gray-green fuselage, glass nose, orange emblem on each wing.',
+    prompt: 'Su-34-inspired strike jet with a broad two-seat cockpit, jagged blue-gray panels, swept wings and twin engines.',
     draw: (g, w, h) => flipped(g, w, h, () => plane(g, w, h, { body: '#6d7562', wing: '#596150', accent: '#3a4034', canopy: '#9fc6e0', mark: '#ff8a2a', engines: [0.28, 0.72], fw: 0.09, wingY: 0.36, wingDepth: 0.2, canopyY: 0.14 })) },
   { key: 'enemy_gunboat', file: 'enemy_gunboat.png', w: 40, h: 72, group: 'Enemies', facing: 'bow (front) pointing DOWN',
-    prompt: 'A small enemy patrol gunboat seen from directly above: narrow gray steel hull, wooden-plank deck, a small bridge cabin near the back. Leave an empty round gun mount on the front half (about two thirds of the way down) because a separate rotating turret is drawn there.',
+    prompt: 'Fast modern patrol gunboat with a dark steel hull, enclosed angular bridge, navy windows and amber deck markings. Leave a round mount at (50%, 66%).',
     mounts: MOUNTS.enemy_gunboat,
     draw: (g, w, h) => ship(g, w, h, { hull: '#59616b', deck: '#9a8466', top: '#7b858f', blocks: [[0.5, 0.3, 0.46, 0.16], [0.5, 0.2, 0.2, 0.06, '#5b636c']], mounts: MOUNTS.enemy_gunboat, mountR: 0.2 }) },
   { key: 'turret', file: 'turret.png', w: 20, h: 20, group: 'Enemies', facing: 'gun barrel pointing UP',
-    prompt: 'A single rotating naval gun turret seen from above: round dark-gray armored base with one thick gun barrel sticking straight up from the center to the top edge.',
+    prompt: 'Small rotating turret with a centered armored base, one up-pointing barrel, bright metal bevels and an amber indicator.',
     draw: (g, w, h) => {
       g.strokeStyle = 'rgba(15,20,30,.9)'; g.lineWidth = Math.max(1, w * 0.06);
       g.fillStyle = '#2f353b'; g.fillRect(w * 0.42, 0, w * 0.16, h * 0.55); g.strokeRect(w * 0.42, 0, w * 0.16, h * 0.55);
@@ -185,7 +185,7 @@ const ASSETS = [
 
   // ---------- bosses ----------
   { key: 'boss_bomber', file: 'boss_bomber.png', w: 200, h: 140, group: 'Bosses', facing: 'nose pointing DOWN',
-    prompt: 'A gigantic four-engine enemy super-bomber, the stage boss: very wide wings, four propeller engines, heavy armored dark-gray fuselage with olive panels, glass nose cone, orange emblems on the wings, rivets and panel lines. Leave four round gun mounts across the front edge of the wings (at roughly 17%, 35%, 65% and 83% across, a little above the middle) because rotating turrets are drawn there.',
+    prompt: 'A fictional modern heavy jet bomber with four engine pods, sweeping wings, steel-blue armor, amber markings and a bright core at (50%, 55%). Keep round turret mounts at (17%, 44%), (35%, 40%), (65%, 40%) and (83%, 44%).',
     mounts: MOUNTS.boss_bomber,
     draw: (g, w, h) => {
       flipped(g, w, h, () => plane(g, w, h, { body: '#5c6352', wing: '#4b5244', accent: '#30352c', canopy: '#9fc6e0', mark: '#ff8a2a', engines: [0.25, 0.4, 0.6, 0.75], fw: 0.07, span: 0.99, wingY: 0.38, wingDepth: 0.24, canopyY: 0.12 }));
@@ -193,7 +193,7 @@ const ASSETS = [
       MOUNTS.boss_bomber.forEach(([x, y]) => { g.beginPath(); g.arc(x * w, y * h, 11, 0, Math.PI * 2); g.fillStyle = '#3d444c'; g.fill(); g.stroke(); });
     } },
   { key: 'boss_battleship', file: 'boss_battleship.png', w: 140, h: 320, group: 'Bosses', facing: 'bow (front) pointing DOWN',
-    prompt: 'A huge enemy battleship, the stage boss, seen from directly above: long gray armored hull, wooden deck, a tall command bridge tower in the middle, two smoke stacks, anti-aircraft details. Leave six empty round gun mounts: four along the center line (at about 17%, 29%, 74% and 86% of the length from the top) and one on each side of the middle, because rotating turrets are drawn there.',
+    prompt: 'A fictional modern missile cruiser with an angular gray hull, inset launch-cell details and a glowing bridge core at (50%, 50%). Keep six round turret mounts at (50%, 17%), (50%, 29%), (25%, 50%), (75%, 50%), (50%, 74%) and (50%, 86%).',
     mounts: MOUNTS.boss_battleship,
     draw: (g, w, h) => ship(g, w, h, { hull: '#58606a', deck: '#a08a6a', top: '#7d8791', mountR: 0.11, mounts: MOUNTS.boss_battleship,
       blocks: [[0.5, 0.5, 0.34, 0.14], [0.5, 0.5, 0.18, 0.07, '#c0392b'], [0.5, 0.39, 0.16, 0.05, '#4b535b'], [0.5, 0.62, 0.16, 0.05, '#4b535b']] }) },
@@ -230,22 +230,22 @@ const ASSETS = [
 
   // ---------- pickups ----------
   { key: 'pickup_spread', file: 'pickup_spread.png', w: 28, h: 28, group: 'Pickups', facing: 'round badge',
-    prompt: 'A round shiny power-up badge, orange, with a white fan of five little arrows spreading out (spread shot). Arcade bonus-item look.',
+    prompt: 'Amber beveled octagonal badge with white arrows fanning out.',
     draw: (g, w, h) => badge(g, w, h, '#ff8a1f', 'S') },
   { key: 'pickup_rapid', file: 'pickup_rapid.png', w: 28, h: 28, group: 'Pickups', facing: 'round badge',
-    prompt: 'A round shiny power-up badge, purple, with three white stacked chevrons pointing up (rapid fire). Arcade bonus-item look.',
+    prompt: 'Violet beveled octagonal badge with three white stacked chevrons.',
     draw: (g, w, h) => badge(g, w, h, '#8b4dff', 'R') },
   { key: 'pickup_beam', file: 'pickup_beam.png', w: 28, h: 28, group: 'Pickups', facing: 'round badge',
-    prompt: 'A round shiny power-up badge, cyan, with a white lightning-like energy bolt pointing up (piercing beam). Arcade bonus-item look.',
+    prompt: 'Cyan beveled octagonal badge with a white lightning bolt.',
     draw: (g, w, h) => badge(g, w, h, '#14b8d4', 'B') },
   { key: 'pickup_homing', file: 'pickup_homing.png', w: 28, h: 28, group: 'Pickups', facing: 'round badge',
-    prompt: 'A round shiny power-up badge, red, with a white small rocket and a curved arrow (homing missiles). Arcade bonus-item look.',
+    prompt: 'Scarlet beveled octagonal badge with a white rocket in targeting brackets.',
     draw: (g, w, h) => badge(g, w, h, '#e0393e', 'H') },
   { key: 'pickup_energy', file: 'pickup_energy.png', w: 28, h: 28, group: 'Pickups', facing: 'round badge',
-    prompt: 'A round shiny power-up badge, bright green, with a white fuel can or battery symbol (energy refill). Arcade bonus-item look.',
+    prompt: 'Green beveled octagonal badge with a white battery and bolt.',
     draw: (g, w, h) => badge(g, w, h, '#22b35a', 'E') },
   { key: 'pickup_bonus', file: 'pickup_bonus.png', w: 28, h: 28, group: 'Pickups', facing: 'round badge',
-    prompt: 'A round shiny gold medal coin with a white star in the middle (score bonus). Arcade bonus-item look.',
+    prompt: 'Gold beveled octagonal badge with a white star.',
     draw: (g, w, h) => badge(g, w, h, '#e0a800', '★') },
 
   // ---------- effects ----------
@@ -264,7 +264,7 @@ const ASSETS = [
 
   // ---------- background ----------
   { key: 'ocean_tile', file: 'ocean_tile.png', w: 128, h: 128, group: 'Background', facing: 'seamless tile',
-    prompt: 'A SEAMLESS TILEABLE square texture of deep blue open ocean seen from high above, small white-cap wave marks scattered evenly. It must tile perfectly on all four edges. Fully opaque, no transparency.',
+    prompt: 'Seamless square deep navy-blue water texture with fine directional ripples. Fully opaque with a continuous wrap on all four edges.',
     draw: (g, w, h) => {
       g.fillStyle = '#1c5d9c'; g.fillRect(0, 0, w, h);
       const r = rng(3);
@@ -277,13 +277,13 @@ const ASSETS = [
       }
     } },
   { key: 'island_1', file: 'island_1.png', w: 160, h: 120, group: 'Background', facing: 'any',
-    prompt: 'A small tropical island seen from high above: light turquoise shallow water ring, sandy beach edge, dense green jungle, a few palm trees. Irregular natural outline.',
+    prompt: 'A lush tropical island with two lobes, a central lagoon, turquoise reefs and a broken surf line.',
     draw: (g, w, h) => island(g, w, h, 11) },
   { key: 'island_2', file: 'island_2.png', w: 120, h: 160, group: 'Background', facing: 'any',
-    prompt: 'A tall narrow tropical island seen from high above: turquoise shallow water ring, sandy beach, green jungle, a small rocky hill in the middle. Irregular natural outline.',
+    prompt: 'A long narrow island with a jagged rock ridge, deep-green trees and thin pale beaches.',
     draw: (g, w, h) => island(g, w, h, 29) },
   { key: 'island_3', file: 'island_3.png', w: 200, h: 140, group: 'Background', facing: 'any',
-    prompt: 'A larger tropical island seen from high above: turquoise shallow water ring, sandy beaches, jungle, a small wooden dock and a dirt airstrip. Irregular natural outline.',
+    prompt: 'A wide tropical island with a small airstrip and a dock, deep forest and mountain ridges.',
     draw: (g, w, h) => island(g, w, h, 53) },
   { key: 'cloud_1', file: 'cloud_1.png', w: 160, h: 90, group: 'Background', facing: 'any',
     prompt: 'A fluffy white cumulus cloud seen from above, soft edges, light blue-gray shading underneath.',
@@ -294,7 +294,7 @@ const ASSETS = [
 
   // ---------- title ----------
   { key: 'title_logo', file: 'title_logo.png', w: 300, h: 90, group: 'Title', facing: 'n/a',
-    prompt: 'A game title logo reading exactly "AIRCOMBAT" in bold, chunky, slightly italic 1940s military aviation lettering, metallic silver-blue with a yellow outline, a small propeller plane silhouette swooping past. Wide banner shape. (This one is the only asset that should contain text.)',
+    prompt: 'A wide metallic AIRCOMBAT wordmark in bold italic lettering over a dark navy instrument panel with bright cyan rules and amber corner accents. Render the text exactly as AIRCOMBAT.',
     draw: (g, w, h) => {
       g.save(); g.translate(w / 2, h * 0.55); g.transform(1, 0, -0.18, 1, 0, 0);
       g.font = `900 ${h * 0.55}px Arial Black, Impact, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -316,7 +316,9 @@ function makePlaceholder(a, scale) {
 
 function fullPrompt(a) {
   const big = `${a.w * 4}x${a.h * 4}`;
-  const style = a.key === 'ocean_tile' ? STYLE.replace(/Centered, filling the frame.*$/, 'Fills the whole square edge to edge.') : STYLE;
+  let style = STYLE;
+  if (a.key === 'ocean_tile') style = STYLE.replace(/Centered, filling the frame.*$/, 'Fills the whole square edge to edge.');
+  if (a.key === 'title_logo') style = STYLE.replace('no text, no logos', 'lettering as specified below');
   return `${style}\n\nSubject: ${a.prompt}\n\nOrientation: ${a.facing}.\nImage size: ${big} pixels (aspect ratio ${a.w}:${a.h}).`;
 }
 

@@ -1,0 +1,369 @@
+{
+  "game": "Aircombat",
+  "style": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.",
+  "folder": "aircombat/assets/",
+  "assets": [
+    {
+      "key": "player",
+      "file": "player.png",
+      "group": "Player",
+      "width": 48,
+      "height": 48,
+      "make_width": 192,
+      "make_height": 192,
+      "facing": "nose pointing UP",
+      "description": "The player's fighter plane: a sleek single-engine propeller fighter, polished silver-blue metal, bright yellow wing tips, a small yellow chevron on each wing, clear bubble canopy, blurred spinning propeller at the nose.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: The player's fighter plane: a sleek single-engine propeller fighter, polished silver-blue metal, bright yellow wing tips, a small yellow chevron on each wing, clear bubble canopy, blurred spinning propeller at the nose.\n\nOrientation: nose pointing UP.\nImage size: 192x192 pixels (aspect ratio 48:48)."
+    },
+    {
+      "key": "enemy_fighter",
+      "file": "enemy_fighter.png",
+      "group": "Enemies",
+      "width": 32,
+      "height": 32,
+      "make_width": 128,
+      "make_height": 128,
+      "facing": "nose pointing DOWN",
+      "description": "A small enemy propeller fighter of the fictional \"Iron Fleet\": olive green and dark gray camouflage, orange triangle-in-circle emblem on each wing, dark canopy.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A small enemy propeller fighter of the fictional \"Iron Fleet\": olive green and dark gray camouflage, orange triangle-in-circle emblem on each wing, dark canopy.\n\nOrientation: nose pointing DOWN.\nImage size: 128x128 pixels (aspect ratio 32:32)."
+    },
+    {
+      "key": "enemy_ace",
+      "file": "enemy_ace.png",
+      "group": "Enemies",
+      "width": 32,
+      "height": 32,
+      "make_width": 128,
+      "make_height": 128,
+      "facing": "nose pointing DOWN",
+      "description": "An elite enemy \"ace\" fighter: same shape as a small propeller fighter but painted glossy crimson red with black wing tips and white trim, menacing look.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: An elite enemy \"ace\" fighter: same shape as a small propeller fighter but painted glossy crimson red with black wing tips and white trim, menacing look.\n\nOrientation: nose pointing DOWN.\nImage size: 128x128 pixels (aspect ratio 32:32)."
+    },
+    {
+      "key": "enemy_bomber",
+      "file": "enemy_bomber.png",
+      "group": "Enemies",
+      "width": 64,
+      "height": 56,
+      "make_width": 256,
+      "make_height": 224,
+      "facing": "nose pointing DOWN",
+      "description": "A medium twin-engine enemy bomber: wide straight wings with two propeller engines, long gray-green fuselage, glass nose, orange emblem on each wing.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A medium twin-engine enemy bomber: wide straight wings with two propeller engines, long gray-green fuselage, glass nose, orange emblem on each wing.\n\nOrientation: nose pointing DOWN.\nImage size: 256x224 pixels (aspect ratio 64:56)."
+    },
+    {
+      "key": "enemy_gunboat",
+      "file": "enemy_gunboat.png",
+      "group": "Enemies",
+      "width": 40,
+      "height": 72,
+      "make_width": 160,
+      "make_height": 288,
+      "facing": "bow (front) pointing DOWN",
+      "turret_mounts": [
+        [
+          0.5,
+          0.66
+        ]
+      ],
+      "description": "A small enemy patrol gunboat seen from directly above: narrow gray steel hull, wooden-plank deck, a small bridge cabin near the back. Leave an empty round gun mount on the front half (about two thirds of the way down) because a separate rotating turret is drawn there.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A small enemy patrol gunboat seen from directly above: narrow gray steel hull, wooden-plank deck, a small bridge cabin near the back. Leave an empty round gun mount on the front half (about two thirds of the way down) because a separate rotating turret is drawn there.\n\nOrientation: bow (front) pointing DOWN.\nImage size: 160x288 pixels (aspect ratio 40:72)."
+    },
+    {
+      "key": "turret",
+      "file": "turret.png",
+      "group": "Enemies",
+      "width": 20,
+      "height": 20,
+      "make_width": 80,
+      "make_height": 80,
+      "facing": "gun barrel pointing UP",
+      "description": "A single rotating naval gun turret seen from above: round dark-gray armored base with one thick gun barrel sticking straight up from the center to the top edge.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A single rotating naval gun turret seen from above: round dark-gray armored base with one thick gun barrel sticking straight up from the center to the top edge.\n\nOrientation: gun barrel pointing UP.\nImage size: 80x80 pixels (aspect ratio 20:20)."
+    },
+    {
+      "key": "boss_bomber",
+      "file": "boss_bomber.png",
+      "group": "Bosses",
+      "width": 200,
+      "height": 140,
+      "make_width": 800,
+      "make_height": 560,
+      "facing": "nose pointing DOWN",
+      "turret_mounts": [
+        [
+          0.17,
+          0.44
+        ],
+        [
+          0.35,
+          0.4
+        ],
+        [
+          0.65,
+          0.4
+        ],
+        [
+          0.83,
+          0.44
+        ]
+      ],
+      "description": "A gigantic four-engine enemy super-bomber, the stage boss: very wide wings, four propeller engines, heavy armored dark-gray fuselage with olive panels, glass nose cone, orange emblems on the wings, rivets and panel lines. Leave four round gun mounts across the front edge of the wings (at roughly 17%, 35%, 65% and 83% across, a little above the middle) because rotating turrets are drawn there.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A gigantic four-engine enemy super-bomber, the stage boss: very wide wings, four propeller engines, heavy armored dark-gray fuselage with olive panels, glass nose cone, orange emblems on the wings, rivets and panel lines. Leave four round gun mounts across the front edge of the wings (at roughly 17%, 35%, 65% and 83% across, a little above the middle) because rotating turrets are drawn there.\n\nOrientation: nose pointing DOWN.\nImage size: 800x560 pixels (aspect ratio 200:140)."
+    },
+    {
+      "key": "boss_battleship",
+      "file": "boss_battleship.png",
+      "group": "Bosses",
+      "width": 140,
+      "height": 320,
+      "make_width": 560,
+      "make_height": 1280,
+      "facing": "bow (front) pointing DOWN",
+      "turret_mounts": [
+        [
+          0.5,
+          0.17
+        ],
+        [
+          0.5,
+          0.29
+        ],
+        [
+          0.25,
+          0.5
+        ],
+        [
+          0.75,
+          0.5
+        ],
+        [
+          0.5,
+          0.74
+        ],
+        [
+          0.5,
+          0.86
+        ]
+      ],
+      "description": "A huge enemy battleship, the stage boss, seen from directly above: long gray armored hull, wooden deck, a tall command bridge tower in the middle, two smoke stacks, anti-aircraft details. Leave six empty round gun mounts: four along the center line (at about 17%, 29%, 74% and 86% of the length from the top) and one on each side of the middle, because rotating turrets are drawn there.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A huge enemy battleship, the stage boss, seen from directly above: long gray armored hull, wooden deck, a tall command bridge tower in the middle, two smoke stacks, anti-aircraft details. Leave six empty round gun mounts: four along the center line (at about 17%, 29%, 74% and 86% of the length from the top) and one on each side of the middle, because rotating turrets are drawn there.\n\nOrientation: bow (front) pointing DOWN.\nImage size: 560x1280 pixels (aspect ratio 140:320)."
+    },
+    {
+      "key": "bullet_player",
+      "file": "bullet_player.png",
+      "group": "Shots",
+      "width": 6,
+      "height": 16,
+      "make_width": 24,
+      "make_height": 64,
+      "facing": "pointing UP",
+      "description": "A glowing yellow-white tracer bullet, a short bright capsule shape with a soft warm glow, pointing up.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A glowing yellow-white tracer bullet, a short bright capsule shape with a soft warm glow, pointing up.\n\nOrientation: pointing UP.\nImage size: 24x64 pixels (aspect ratio 6:16)."
+    },
+    {
+      "key": "bullet_beam",
+      "file": "bullet_beam.png",
+      "group": "Shots",
+      "width": 10,
+      "height": 28,
+      "make_width": 40,
+      "make_height": 112,
+      "facing": "pointing UP",
+      "description": "A piercing energy bolt: long cyan-white glowing streak with a bright white core, pointing up.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A piercing energy bolt: long cyan-white glowing streak with a bright white core, pointing up.\n\nOrientation: pointing UP.\nImage size: 40x112 pixels (aspect ratio 10:28)."
+    },
+    {
+      "key": "missile",
+      "file": "missile.png",
+      "group": "Shots",
+      "width": 8,
+      "height": 18,
+      "make_width": 32,
+      "make_height": 72,
+      "facing": "pointing UP",
+      "description": "A small homing rocket: slim gray body, red nose tip, tiny fins, orange flame at the back, pointing up.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A small homing rocket: slim gray body, red nose tip, tiny fins, orange flame at the back, pointing up.\n\nOrientation: pointing UP.\nImage size: 32x72 pixels (aspect ratio 8:18)."
+    },
+    {
+      "key": "bullet_enemy",
+      "file": "bullet_enemy.png",
+      "group": "Shots",
+      "width": 10,
+      "height": 10,
+      "make_width": 40,
+      "make_height": 40,
+      "facing": "round, any",
+      "description": "A round glowing enemy cannon shell: hot pink-orange orb with a white-hot center and soft glow.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A round glowing enemy cannon shell: hot pink-orange orb with a white-hot center and soft glow.\n\nOrientation: round, any.\nImage size: 40x40 pixels (aspect ratio 10:10)."
+    },
+    {
+      "key": "pickup_spread",
+      "file": "pickup_spread.png",
+      "group": "Pickups",
+      "width": 28,
+      "height": 28,
+      "make_width": 112,
+      "make_height": 112,
+      "facing": "round badge",
+      "description": "A round shiny power-up badge, orange, with a white fan of five little arrows spreading out (spread shot). Arcade bonus-item look.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A round shiny power-up badge, orange, with a white fan of five little arrows spreading out (spread shot). Arcade bonus-item look.\n\nOrientation: round badge.\nImage size: 112x112 pixels (aspect ratio 28:28)."
+    },
+    {
+      "key": "pickup_rapid",
+      "file": "pickup_rapid.png",
+      "group": "Pickups",
+      "width": 28,
+      "height": 28,
+      "make_width": 112,
+      "make_height": 112,
+      "facing": "round badge",
+      "description": "A round shiny power-up badge, purple, with three white stacked chevrons pointing up (rapid fire). Arcade bonus-item look.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A round shiny power-up badge, purple, with three white stacked chevrons pointing up (rapid fire). Arcade bonus-item look.\n\nOrientation: round badge.\nImage size: 112x112 pixels (aspect ratio 28:28)."
+    },
+    {
+      "key": "pickup_beam",
+      "file": "pickup_beam.png",
+      "group": "Pickups",
+      "width": 28,
+      "height": 28,
+      "make_width": 112,
+      "make_height": 112,
+      "facing": "round badge",
+      "description": "A round shiny power-up badge, cyan, with a white lightning-like energy bolt pointing up (piercing beam). Arcade bonus-item look.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A round shiny power-up badge, cyan, with a white lightning-like energy bolt pointing up (piercing beam). Arcade bonus-item look.\n\nOrientation: round badge.\nImage size: 112x112 pixels (aspect ratio 28:28)."
+    },
+    {
+      "key": "pickup_homing",
+      "file": "pickup_homing.png",
+      "group": "Pickups",
+      "width": 28,
+      "height": 28,
+      "make_width": 112,
+      "make_height": 112,
+      "facing": "round badge",
+      "description": "A round shiny power-up badge, red, with a white small rocket and a curved arrow (homing missiles). Arcade bonus-item look.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A round shiny power-up badge, red, with a white small rocket and a curved arrow (homing missiles). Arcade bonus-item look.\n\nOrientation: round badge.\nImage size: 112x112 pixels (aspect ratio 28:28)."
+    },
+    {
+      "key": "pickup_energy",
+      "file": "pickup_energy.png",
+      "group": "Pickups",
+      "width": 28,
+      "height": 28,
+      "make_width": 112,
+      "make_height": 112,
+      "facing": "round badge",
+      "description": "A round shiny power-up badge, bright green, with a white fuel can or battery symbol (energy refill). Arcade bonus-item look.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A round shiny power-up badge, bright green, with a white fuel can or battery symbol (energy refill). Arcade bonus-item look.\n\nOrientation: round badge.\nImage size: 112x112 pixels (aspect ratio 28:28)."
+    },
+    {
+      "key": "pickup_bonus",
+      "file": "pickup_bonus.png",
+      "group": "Pickups",
+      "width": 28,
+      "height": 28,
+      "make_width": 112,
+      "make_height": 112,
+      "facing": "round badge",
+      "description": "A round shiny gold medal coin with a white star in the middle (score bonus). Arcade bonus-item look.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A round shiny gold medal coin with a white star in the middle (score bonus). Arcade bonus-item look.\n\nOrientation: round badge.\nImage size: 112x112 pixels (aspect ratio 28:28)."
+    },
+    {
+      "key": "explosion",
+      "file": "explosion.png",
+      "group": "Effects",
+      "width": 64,
+      "height": 64,
+      "make_width": 256,
+      "make_height": 256,
+      "facing": "round, any",
+      "description": "A single cartoon explosion burst seen from above: bright yellow-white core, orange fire, dark gray smoke puffs at the edge. Round overall shape.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A single cartoon explosion burst seen from above: bright yellow-white core, orange fire, dark gray smoke puffs at the edge. Round overall shape.\n\nOrientation: round, any.\nImage size: 256x256 pixels (aspect ratio 64:64)."
+    },
+    {
+      "key": "ocean_tile",
+      "file": "ocean_tile.png",
+      "group": "Background",
+      "width": 128,
+      "height": 128,
+      "make_width": 512,
+      "make_height": 512,
+      "facing": "seamless tile",
+      "description": "A SEAMLESS TILEABLE square texture of deep blue open ocean seen from high above, small white-cap wave marks scattered evenly. It must tile perfectly on all four edges. Fully opaque, no transparency.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Fills the whole square edge to edge.\n\nSubject: A SEAMLESS TILEABLE square texture of deep blue open ocean seen from high above, small white-cap wave marks scattered evenly. It must tile perfectly on all four edges. Fully opaque, no transparency.\n\nOrientation: seamless tile.\nImage size: 512x512 pixels (aspect ratio 128:128)."
+    },
+    {
+      "key": "island_1",
+      "file": "island_1.png",
+      "group": "Background",
+      "width": 160,
+      "height": 120,
+      "make_width": 640,
+      "make_height": 480,
+      "facing": "any",
+      "description": "A small tropical island seen from high above: light turquoise shallow water ring, sandy beach edge, dense green jungle, a few palm trees. Irregular natural outline.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A small tropical island seen from high above: light turquoise shallow water ring, sandy beach edge, dense green jungle, a few palm trees. Irregular natural outline.\n\nOrientation: any.\nImage size: 640x480 pixels (aspect ratio 160:120)."
+    },
+    {
+      "key": "island_2",
+      "file": "island_2.png",
+      "group": "Background",
+      "width": 120,
+      "height": 160,
+      "make_width": 480,
+      "make_height": 640,
+      "facing": "any",
+      "description": "A tall narrow tropical island seen from high above: turquoise shallow water ring, sandy beach, green jungle, a small rocky hill in the middle. Irregular natural outline.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A tall narrow tropical island seen from high above: turquoise shallow water ring, sandy beach, green jungle, a small rocky hill in the middle. Irregular natural outline.\n\nOrientation: any.\nImage size: 480x640 pixels (aspect ratio 120:160)."
+    },
+    {
+      "key": "island_3",
+      "file": "island_3.png",
+      "group": "Background",
+      "width": 200,
+      "height": 140,
+      "make_width": 800,
+      "make_height": 560,
+      "facing": "any",
+      "description": "A larger tropical island seen from high above: turquoise shallow water ring, sandy beaches, jungle, a small wooden dock and a dirt airstrip. Irregular natural outline.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A larger tropical island seen from high above: turquoise shallow water ring, sandy beaches, jungle, a small wooden dock and a dirt airstrip. Irregular natural outline.\n\nOrientation: any.\nImage size: 800x560 pixels (aspect ratio 200:140)."
+    },
+    {
+      "key": "cloud_1",
+      "file": "cloud_1.png",
+      "group": "Background",
+      "width": 160,
+      "height": 90,
+      "make_width": 640,
+      "make_height": 360,
+      "facing": "any",
+      "description": "A fluffy white cumulus cloud seen from above, soft edges, light blue-gray shading underneath.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A fluffy white cumulus cloud seen from above, soft edges, light blue-gray shading underneath.\n\nOrientation: any.\nImage size: 640x360 pixels (aspect ratio 160:90)."
+    },
+    {
+      "key": "cloud_2",
+      "file": "cloud_2.png",
+      "group": "Background",
+      "width": 120,
+      "height": 70,
+      "make_width": 480,
+      "make_height": 280,
+      "facing": "any",
+      "description": "A small wispy white cloud seen from above, soft edges, light blue-gray shading.",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A small wispy white cloud seen from above, soft edges, light blue-gray shading.\n\nOrientation: any.\nImage size: 480x280 pixels (aspect ratio 120:70)."
+    },
+    {
+      "key": "title_logo",
+      "file": "title_logo.png",
+      "group": "Title",
+      "width": 300,
+      "height": 90,
+      "make_width": 1200,
+      "make_height": 360,
+      "facing": "n/a",
+      "description": "A game title logo reading exactly \"AIRCOMBAT\" in bold, chunky, slightly italic 1940s military aviation lettering, metallic silver-blue with a yellow outline, a small propeller plane silhouette swooping past. Wide banner shape. (This one is the only asset that should contain text.)",
+      "prompt": "Top-down view (camera looking straight down), for a vertical-scrolling 2D arcade shoot-em-up set over the Pacific Ocean in a 1940s World War II era. Hand-painted 16-bit arcade sprite look, clean dark outline, soft top-left lighting, saturated colors. Original fictional design: no real national insignia, no text, no logos. Centered, filling the frame, on a fully transparent background (PNG with alpha), with no shadow and no border.\n\nSubject: A game title logo reading exactly \"AIRCOMBAT\" in bold, chunky, slightly italic 1940s military aviation lettering, metallic silver-blue with a yellow outline, a small propeller plane silhouette swooping past. Wide banner shape. (This one is the only asset that should contain text.)\n\nOrientation: n/a.\nImage size: 1200x360 pixels (aspect ratio 300:90)."
+    }
+  ]
+}

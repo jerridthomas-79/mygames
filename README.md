@@ -36,3 +36,17 @@ A flick-and-merge game: swipe up to slide an item across a table; two of the sam
 - Power-ups: Bomb, Upgrade, Shake, Swap (earn one every 1,500 points)
 - Pause menu, sound and vibration toggles, auto-saved game with Continue
 - Everything is in `slide-merge/game.js`; tune sizes, speeds and themes at the top of that file
+
+---
+
+# Boffymania (`boffymania/`)
+
+A vertical scroller: Boffy the blue sloth strolls up the street and every kid on the sidewalk wants a **hug**, a **high five** or **candy**. Play at `/boffymania/` on the Pages site.
+
+- Steer by dragging on the street (or ← →); tap Hug / Five / Candy (or 1 2 3) when a kid is close. The kid's speech bubble glows when Boffy is close enough.
+- Right gift: points and a combo (x2 at 5 in a row, x3 at 10…). Wrong gift: combo lost, try again. Walking past a kid: lose a heart.
+- Pick up candy bags (+3 candy) and the odd heart. Cones, puddles, banana peels and runaway skateboards cost a heart.
+- The street speeds up over time. Best score is saved on the device.
+- Tuning values are in `CFG` at the top of `boffymania/game.js`.
+
+**Art:** every sprite is a separate placeholder PNG in `boffymania/assets/`. `boffymania/ASSETS.md` lists all 61 files with a ready-to-paste ChatGPT prompt each. Save a new picture over the old file (same name) and reload. `boffymania/tools/make_assets.py` holds the list and redraws only missing placeholders.

@@ -1,0 +1,522 @@
+/* Boffymania — Boffy the sloth strolls up the street giving kids hugs, high fives and candy.
+ * All pictures come from assets/manifest.js (see ASSETS.md). Tuning values are in CFG. */
+(() => {
+  "use strict";
+
+  const W = 540, H = 960;
+  const CFG = {
+    boffyY: 770,              // Boffy's feet (game px from top)
+    minX: 70, maxX: 470,      // how far Boffy can walk left/right
+    moveSpeed: 420,           // px/s sideways with keys
+    startSpeed: 120,          // street scroll px/s
+    maxSpeed: 300,
+    speedUp: 2.2,             // px/s gained per second played
+    kidX: [100, 440],         // kids stand on the sidewalks
+    reachX: 170, reachY: 85,  // how close Boffy must be to help a kid
+    kidGap: [230, 340],       // distance between kids (shrinks as speed rises)
+    obstacleGap: [300, 520],
+    bagGap: [700, 1000],
+    lives: 3, maxLives: 5,
+    candy: 3, maxCandy: 9, bagCandy: 3,
+    points: 100, comboStep: 5, // multiplier goes up every 5 in a row
+    heartChance: 0.12,         // chance a pickup is a heart instead of a candy bag
+    hurtTime: 0.9, invulnTime: 1.6,
+  };
+  const KINDS = ["hug", "five", "candy"];
+  const KIDS = ["kid1", "kid2", "kid3", "kid4", "kid5", "kid6"];
+  const OBSTACLES = ["obstacle_puddle", "obstacle_cone", "obstacle_skateboard", "obstacle_banana"];
+
+  const A = window.BOFFY_ASSETS || {};
+  const ANIMS = window.BOFFY_ANIMS || {};
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("game"), ctx = canvas.getContext("2d");
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (arr) => arr[(Math.random() * arr.length) | 0];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // ---------------------------------------------------------------- assets
+  const img = {};
+  function loadAll() {
+    const keys = Object.keys(A);
+    let left = keys.length;
+    return new Promise((done) => {
+      if (!left) done();
+      for (const k of keys) {
+        const im = new Image();
+        im.onload = im.onerror = () => { if (--left === 0) done(); };
+        im.src = A[k].file;
+        img[k] = im;
+      }
+    });
+  }
+  const ok = (k) => img[k] && img[k].complete && img[k].naturalWidth > 0;
+  // Draw a sprite by its manifest height, anchored at bottom-center (x, y).
+  function spr(k, x, y, scale = 1, flip = false, alpha = 1) {
+    const h = ((A[k] && A[k].h) || 64) * scale;
+    if (!ok(k)) { // missing file: magenta box with its name so it's easy to spot
+      ctx.fillStyle = "#f0f"; ctx.fillRect(x - h / 3, y - h, h * 2 / 3, h);
+      ctx.fillStyle = "#000"; ctx.font = "10px sans-serif"; ctx.textAlign = "center"; ctx.fillText(k, x, y - h / 2);
+      return;
+    }
+    const im = img[k], w = h * im.naturalWidth / im.naturalHeight;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    if (flip) ctx.scale(-1, 1);
+    ctx.drawImage(im, -w / 2, -h, w, h);
+    ctx.restore();
+  }
+  function fillDomImages() {
+    document.querySelectorAll("img[data-key]").forEach((el) => { el.src = A[el.dataset.key]?.file || ""; });
+  }
+
+  // ---------------------------------------------------------------- sound (tiny synth, no files)
+  let actx = null, soundOn = localStorage.getItem("boffy.sound") !== "off";
+  function tone(freq, dur = 0.12, type = "sine", vol = 0.15, when = 0, slide = 0) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const t = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur);
+    } catch (e) { /* audio not available */ }
+  }
+  const sfx = {
+    good: (n) => [0, 4, 7, 12].forEach((s, i) => tone(523 * Math.pow(2, (s + Math.min(n, 8)) / 12), 0.14, "triangle", 0.12, i * 0.06)),
+    wrong: () => { tone(330, 0.12, "square", 0.06); tone(262, 0.18, "square", 0.06, 0.1); },
+    bump: () => tone(160, 0.3, "sawtooth", 0.12, 0, 0.4),
+    miss: () => tone(392, 0.35, "sine", 0.12, 0, 0.6),
+    pickup: () => { tone(880, 0.08, "triangle", 0.1); tone(1320, 0.1, "triangle", 0.1, 0.07); },
+    empty: () => tone(200, 0.15, "square", 0.05),
+    over: () => [0, -3, -7, -12].forEach((s, i) => tone(392 * Math.pow(2, s / 12), 0.3, "triangle", 0.12, i * 0.2)),
+  };
+
+  // ---------------------------------------------------------------- state
+  let S = null;            // current game, or null on the title screen
+  let mode = "loading";    // loading | title | play | pause | over
+  let best = +localStorage.getItem("boffy.best") || 0;
+  let scroll = 0;          // background offset (keeps moving on the title screen)
+  let titleT = 0;
+
+  function newGame() {
+    S = {
+      t: 0, speed: CFG.startSpeed, dist: 0, score: 0, kidsHappy: 0, combo: 0, bestCombo: 0,
+      lives: CFG.lives, candy: CFG.candy,
+      x: W / 2, targetX: W / 2, dir: 0, facing: false,
+      anim: "idle", animT: 0, actT: 0, hurtT: 0, invulnT: 0, sadT: 0,
+      kids: [], obs: [], items: [], deco: [], fx: [], texts: [],
+      nextKid: 200, nextOb: 600, nextBag: 500, nextDeco: 0,
+      shake: 0,
+    };
+    for (let y = -200; y < H + 200; y += 170) spawnDeco(y);
+  }
+
+  // ---------------------------------------------------------------- spawning
+  function spawnKid() {
+    const side = Math.random() < 0.5 ? 0 : 1;
+    // keep the same side from stacking right on top of another kid
+    S.kids.push({ id: pick(KIDS), side, x: CFG.kidX[side], y: -60, want: pick(KINDS), state: "wait", t: 0, wrongT: 0 });
+  }
+  function spawnObstacle() {
+    const k = pick(S.t < 15 ? ["obstacle_puddle", "obstacle_cone"] : OBSTACLES);
+    const o = { k, x: rand(150, 390), y: -60, vx: 0, r: k === "obstacle_puddle" ? 42 : 26 };
+    if (k === "obstacle_skateboard") { o.x = rand(160, 380); o.vx = pick([-1, 1]) * rand(80, 150); o.r = 34; }
+    // never put an obstacle right where a kid is about to need Boffy
+    S.obs.push(o);
+  }
+  function spawnItem() {
+    const heart = S.lives < CFG.maxLives && Math.random() < CFG.heartChance;
+    S.items.push({ k: heart ? "pickup_heart" : "pickup_candy_bag", x: rand(120, 420), y: -50, t: Math.random() * 6 });
+  }
+  function spawnDeco(y) {
+    for (const side of [0, 1]) {
+      if (Math.random() < 0.25) continue;
+      const k = pick(["tree", "tree", "bush", "lamp"]);
+      const x = k === "lamp" ? (side ? 488 : 52) : (side ? rand(505, 540) : rand(0, 35));
+      S.deco.push({ k, x, y: y + rand(-40, 40), flip: side === 1 });
+    }
+  }
+
+  // ---------------------------------------------------------------- input
+  const keys = {};
+  addEventListener("keydown", (e) => {
+    if (e.repeat) return;
+    keys[e.key] = true;
+    const k = e.key.toLowerCase();
+    if (mode === "play") {
+      if (k === "1" || k === "j" || k === "z") act("hug");
+      if (k === "2" || k === "k" || k === "x") act("five");
+      if (k === "3" || k === "l" || k === "c") act("candy");
+      if (k === "p" || k === "escape") setMode("pause");
+    } else if (mode === "pause" && (k === "p" || k === "escape")) setMode("play");
+    else if ((mode === "title" || mode === "over") && (k === "enter" || k === " ")) start();
+    if (["ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
+  });
+  addEventListener("keyup", (e) => { keys[e.key] = false; });
+
+  // drag anywhere on the street to steer Boffy
+  let dragId = null;
+  function toGameX(clientX) {
+    const r = canvas.getBoundingClientRect();
+    return (clientX - r.left) / r.width * W;
+  }
+  canvas.addEventListener("pointerdown", (e) => {
+    if (mode !== "play") return;
+    dragId = e.pointerId; canvas.setPointerCapture(dragId);
+    S.targetX = clamp(toGameX(e.clientX), CFG.minX, CFG.maxX); S.dragging = true;
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== dragId || mode !== "play") return;
+    S.targetX = clamp(toGameX(e.clientX), CFG.minX, CFG.maxX);
+  });
+  const endDrag = (e) => { if (e.pointerId === dragId) { dragId = null; if (S) S.dragging = false; } };
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+
+  document.querySelectorAll(".act").forEach((b) => {
+    b.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      b.classList.add("pressed"); setTimeout(() => b.classList.remove("pressed"), 120);
+      if (mode === "play") act(b.dataset.act);
+    });
+  });
+
+  // ---------------------------------------------------------------- actions
+  function kidInReach() {
+    let best = null, bd = 1e9;
+    for (const k of S.kids) {
+      if (k.state !== "wait") continue;
+      const dx = Math.abs(k.x - S.x), dy = Math.abs(k.y - CFG.boffyY);
+      if (dx < CFG.reachX && dy < CFG.reachY && dy + dx * 0.3 < bd) { best = k; bd = dy + dx * 0.3; }
+    }
+    return best;
+  }
+
+  function act(kind) {
+    if (S.hurtT > 0 || S.actT > 0.15) return;
+    if (kind === "candy" && S.candy <= 0) {
+      sfx.empty(); text("No candy!", S.x, CFG.boffyY - 150, "#ff6b6b"); return;
+    }
+    S.anim = kind; S.animT = 0; S.actT = 0.5;
+    S.facing = false;
+    const kid = kidInReach();
+    if (!kid) return; // nobody close enough: Boffy just does the move (candy isn't used up)
+    S.facing = kid.side === 0;
+    if (kid.want !== kind) {
+      kid.wrongT = 0.7; S.combo = 0; sfx.wrong();
+      text(kind === "hug" ? "Not a hug!" : kind === "five" ? "No five!" : "No candy!", kid.x, kid.y - 140, "#ff6b6b");
+      return;
+    }
+    if (kind === "candy") S.candy--;
+    kid.state = "happy"; kid.t = 0;
+    S.combo++; S.bestCombo = Math.max(S.bestCombo, S.combo); S.kidsHappy++;
+    const mult = 1 + Math.floor((S.combo - 1) / CFG.comboStep);
+    const pts = CFG.points * mult;
+    S.score += pts;
+    sfx.good(S.combo);
+    text(mult > 1 ? `+${pts}  x${mult}` : `+${pts}`, kid.x, kid.y - 140, "#ffe45c");
+    burst(kid.x, kid.y - 70, kind === "hug" ? "icon_hug" : kind === "candy" ? "icon_candy" : "icon_star", 10);
+    if (S.combo > 0 && S.combo % CFG.comboStep === 0) { text(`${S.combo} in a row!`, W / 2, 320, "#fff", 34); S.cheerT = 1.2; }
+  }
+
+  function hurt(msg) {
+    if (S.invulnT > 0) return;
+    S.lives--; S.combo = 0; S.hurtT = CFG.hurtTime; S.invulnT = CFG.invulnTime; S.shake = 12;
+    S.anim = "ouch"; S.actT = 0;
+    sfx.bump();
+    text(msg, S.x, CFG.boffyY - 160, "#ff6b6b");
+    if (S.lives <= 0) gameOver();
+  }
+
+  // ---------------------------------------------------------------- effects
+  function text(s, x, y, color = "#fff", size = 26) { S.texts.push({ s, x, y, color, size, t: 0 }); }
+  function burst(x, y, k, n) {
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, Math.PI * 2), v = rand(120, 300);
+      S.fx.push({ k, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 150, t: 0, life: rand(0.6, 1), s: rand(0.4, 0.8), rot: rand(-3, 3) });
+    }
+  }
+
+  // ---------------------------------------------------------------- update
+  function update(dt) {
+    titleT += dt;
+    if (mode !== "play") {
+      if (mode === "title") scroll += 60 * dt;
+      if (mode === "over" && S) { S.animT += dt; tickFx(dt); }
+      return;
+    }
+    S.t += dt;
+    S.speed = Math.min(CFG.maxSpeed, CFG.startSpeed + S.t * CFG.speedUp);
+    const slow = S.hurtT > 0 ? 0.35 : 1;
+    const dy = S.speed * slow * dt;
+    S.dist += dy; scroll += dy;
+    S.score += dy * 0.05; // a little for distance walked
+
+    // timers
+    S.animT += dt;
+    S.actT = Math.max(0, S.actT - dt);
+    S.hurtT = Math.max(0, S.hurtT - dt);
+    S.invulnT = Math.max(0, S.invulnT - dt);
+    S.sadT = Math.max(0, (S.sadT || 0) - dt);
+    S.cheerT = Math.max(0, (S.cheerT || 0) - dt);
+    S.shake = Math.max(0, S.shake - 40 * dt);
+
+    // steering
+    let move = 0;
+    if (keys.ArrowLeft || keys.a || keys.A) move -= 1;
+    if (keys.ArrowRight || keys.d || keys.D) move += 1;
+    if (move) S.targetX = clamp(S.x + move * CFG.moveSpeed * dt * 1.5, CFG.minX, CFG.maxX);
+    const canMove = S.hurtT <= 0;
+    const prevX = S.x;
+    if (canMove) {
+      const diff = S.targetX - S.x;
+      const step = clamp(diff, -CFG.moveSpeed * dt, CFG.moveSpeed * dt);
+      S.x = clamp(S.x + step, CFG.minX, CFG.maxX);
+    }
+    S.dir = Math.abs(S.x - prevX) > 0.5 ? Math.sign(S.x - prevX) : 0;
+
+    // spawns (by distance walked)
+    const tight = 1 - (S.speed - CFG.startSpeed) / (CFG.maxSpeed - CFG.startSpeed) * 0.3;
+    if (S.dist >= S.nextKid) { spawnKid(); S.nextKid = S.dist + rand(...CFG.kidGap) * tight; }
+    if (S.dist >= S.nextOb) { spawnObstacle(); S.nextOb = S.dist + rand(...CFG.obstacleGap) * tight; }
+    if (S.dist >= S.nextBag) { spawnItem(); S.nextBag = S.dist + rand(...CFG.bagGap); }
+    if (S.dist >= S.nextDeco) { spawnDeco(-120); S.nextDeco = S.dist + 170; }
+
+    // world moves down
+    for (const list of [S.kids, S.obs, S.items, S.deco]) for (const o of list) o.y += dy;
+
+    // kids
+    for (const k of S.kids) {
+      k.t += dt; k.wrongT = Math.max(0, k.wrongT - dt);
+      if (k.state === "wait" && k.y > CFG.boffyY + CFG.reachY) {
+        k.state = "sad"; k.t = 0;
+        S.combo = 0; S.sadT = 1; sfx.miss();
+        text("Aww…", k.x, k.y - 140, "#cfe3ff");
+        if (S.invulnT <= 0) { S.lives--; S.shake = 6; if (S.lives <= 0) { gameOver(); return; } }
+      }
+    }
+    // obstacles
+    for (const o of S.obs) {
+      if (o.vx) { o.x += o.vx * dt; if (o.x < 140 || o.x > 400) o.vx *= -1; }
+      if (!o.hit && Math.abs(o.x - S.x) < o.r + 20 && Math.abs(o.y - CFG.boffyY) < 22) {
+        o.hit = true;
+        hurt({ obstacle_puddle: "Splash!", obstacle_cone: "Bonk!", obstacle_skateboard: "Whoa!", obstacle_banana: "Slip!" }[o.k] || "Ouch!");
+        if (mode !== "play") return;
+      }
+    }
+    // pickups
+    for (const it of S.items) {
+      it.t += dt;
+      if (!it.got && Math.abs(it.x - S.x) < 50 && Math.abs(it.y - CFG.boffyY) < 40) {
+        it.got = true; sfx.pickup();
+        if (it.k === "pickup_heart") { S.lives = Math.min(CFG.maxLives, S.lives + 1); text("+1 heart", it.x, it.y - 80, "#ff8fa3"); }
+        else { S.candy = Math.min(CFG.maxCandy, S.candy + CFG.bagCandy); text(`+${CFG.bagCandy} candy`, it.x, it.y - 80, "#ffb3de"); }
+        burst(it.x, it.y - 30, "icon_star", 6);
+      }
+    }
+    // tidy up
+    S.kids = S.kids.filter((k) => k.y < H + 160);
+    S.obs = S.obs.filter((o) => o.y < H + 100);
+    S.items = S.items.filter((i) => !i.got && i.y < H + 100);
+    S.deco = S.deco.filter((d) => d.y < H + 220);
+    tickFx(dt);
+
+    // which animation should Boffy play?
+    let want;
+    if (S.hurtT > 0) want = "ouch";
+    else if (S.actT > 0) want = S.anim;
+    else if (S.cheerT > 0) want = "cheer";
+    else if (S.sadT > 0 && !S.dir) want = "sad";
+    else want = "walk";
+    if (want !== S.anim) { S.anim = want; S.animT = 0; }
+    if (want === "walk" && S.dir) S.facing = S.dir < 0;
+
+    updateHud();
+  }
+
+  function tickFx(dt) {
+    for (const p of S.fx) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; }
+    S.fx = S.fx.filter((p) => p.t < p.life);
+    for (const t of S.texts) { t.t += dt; t.y -= 50 * dt; }
+    S.texts = S.texts.filter((t) => t.t < 1.1);
+  }
+
+  function frameOf(name, t) {
+    const a = ANIMS[name] || ANIMS.idle;
+    const i = Math.floor(t * a.fps);
+    return a.frames[a.loop ? i % a.frames.length : Math.min(i, a.frames.length - 1)];
+  }
+
+  // ---------------------------------------------------------------- draw
+  function drawBg() {
+    const k = "bg_street";
+    if (ok(k)) {
+      const im = img[k], h = W * im.naturalHeight / im.naturalWidth; // tile height at full width
+      const off = scroll % h;
+      for (let y = off - h; y < H; y += h) ctx.drawImage(im, 0, y, W, h + 1);
+    } else { ctx.fillStyle = "#6c707c"; ctx.fillRect(0, 0, W, H); }
+  }
+
+  function draw() {
+    ctx.save();
+    if (S && S.shake) ctx.translate(rand(-S.shake, S.shake), rand(-S.shake, S.shake));
+    drawBg();
+    if (!S || mode === "title") {
+      ctx.restore();
+      spr(frameOf("wave", titleT), W / 2, 455, 1.7);
+      return;
+    }
+
+    // flat things first (puddles, items), then everything that stands, sorted by feet
+    for (const o of S.obs) if (o.k === "obstacle_puddle") spr(o.k, o.x, o.y + 18);
+    for (const it of S.items) {
+      const bob = Math.sin(it.t * 5) * 5;
+      ctx.fillStyle = "#0002"; ctx.beginPath(); ctx.ellipse(it.x, it.y, 22, 7, 0, 0, 7); ctx.fill();
+      spr(it.k, it.x, it.y - 6 + bob);
+    }
+    const stand = [];
+    for (const d of S.deco) stand.push({ y: d.y, f: () => spr(d.k, d.x, d.y, 1, d.flip) });
+    for (const o of S.obs) if (o.k !== "obstacle_puddle") stand.push({ y: o.y, f: () => spr(o.k, o.x, o.y + 10, 1, o.vx < 0) });
+    for (const k of S.kids) stand.push({ y: k.y, f: () => drawKid(k) });
+    stand.push({ y: CFG.boffyY, f: drawBoffy });
+    stand.sort((a, b) => a.y - b.y).forEach((s) => s.f());
+    for (const k of S.kids) if (k.state === "wait") drawBubble(k);
+
+    for (const p of S.fx) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * p.t);
+      spr(p.k, 0, 0, p.s, false, 1 - p.t / p.life); ctx.restore();
+    }
+    ctx.textAlign = "center";
+    for (const t of S.texts) {
+      ctx.globalAlpha = 1 - Math.max(0, t.t - 0.6) / 0.5;
+      ctx.font = `900 ${t.size}px "Trebuchet MS", system-ui, sans-serif`;
+      ctx.lineWidth = 6; ctx.strokeStyle = "#18306b"; ctx.strokeText(t.s, t.x, t.y);
+      ctx.fillStyle = t.color; ctx.fillText(t.s, t.x, t.y);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  function drawKid(k) {
+    const hop = k.state === "happy" ? Math.abs(Math.sin(k.t * 9)) * 12 : 0;
+    const wob = k.wrongT > 0 ? Math.sin(k.t * 40) * 4 : 0;
+    ctx.fillStyle = "#0002"; ctx.beginPath(); ctx.ellipse(k.x, k.y, 26, 8, 0, 0, 7); ctx.fill();
+    spr(`${k.id}_${k.state}`, k.x + wob, k.y - hop, 1, k.side === 1);
+  }
+
+  function drawBubble(k) {
+    const inReach = Math.abs(k.x - S.x) < CFG.reachX && Math.abs(k.y - CFG.boffyY) < CFG.reachY;
+    const s = (inReach ? 1.15 : 0.95) + Math.sin(k.t * 6) * 0.04;
+    const bx = k.x + (k.side === 0 ? 34 : -34), by = k.y - 104;
+    if (inReach) {
+      ctx.fillStyle = "#fff36a66"; ctx.beginPath(); ctx.arc(bx, by - 34 * s, 46 * s, 0, 7); ctx.fill();
+    }
+    spr("bubble", bx, by, s);
+    spr(`icon_${k.want}`, bx, by - 18 * s, s);
+    if (k.wrongT > 0) {
+      ctx.font = "900 34px system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = "#ff4d4d"; ctx.fillText("?", bx + 34, by - 60);
+    }
+  }
+
+  function drawBoffy() {
+    const x = S.x, y = CFG.boffyY;
+    ctx.fillStyle = "#0003"; ctx.beginPath(); ctx.ellipse(x, y, 36, 10, 0, 0, 7); ctx.fill();
+    const blink = S.invulnT > 0 && S.hurtT <= 0 && Math.floor(S.invulnT * 12) % 2 === 0;
+    const name = mode === "over" ? "cry" : S.anim;
+    spr(frameOf(name, S.animT), x, y + 4, 1, S.facing, blink ? 0.35 : 1);
+  }
+
+  // ---------------------------------------------------------------- HUD + screens
+  const hud = { score: -1, lives: -1, candy: -1, combo: -1, portrait: "" };
+  function updateHud() {
+    const sc = Math.floor(S.score);
+    if (sc !== hud.score) { $("score").textContent = sc.toLocaleString(); hud.score = sc; }
+    if (S.lives !== hud.lives) {
+      $("lives").innerHTML = Array.from({ length: Math.max(0, S.lives) }, () => `<img src="${A.pickup_heart.file}" alt="">`).join("");
+      $("lives").setAttribute("aria-label", `${S.lives} lives`); hud.lives = S.lives;
+    }
+    if (S.candy !== hud.candy) { $("candy").innerHTML = `<img src="${A.icon_candy.file}" alt="candy">×${S.candy}`; hud.candy = S.candy; }
+    if (S.combo !== hud.combo) {
+      const mult = 1 + Math.floor(Math.max(0, S.combo - 1) / CFG.comboStep);
+      $("combo").textContent = S.combo > 1 ? `${S.combo} in a row${mult > 1 ? ` · x${mult}` : ""}` : "";
+      hud.combo = S.combo;
+    }
+    const p = S.hurtT > 0 || S.sadT > 0 || S.lives <= 1 ? "boffy_bust_sad" : "boffy_bust_happy";
+    if (p !== hud.portrait) { $("portrait").src = A[p].file; hud.portrait = p; }
+  }
+
+  function setMode(m) {
+    mode = m;
+    $("loading").hidden = true;
+    $("title").hidden = m !== "title";
+    $("pause").hidden = m !== "pause";
+    $("over").hidden = m !== "over";
+    $("hud").hidden = !(m === "play" || m === "pause");
+    $("actions").hidden = !(m === "play" || m === "pause");
+    $("best").textContent = best ? `Best: ${best.toLocaleString()}` : "";
+    $("soundBtn").textContent = `Sound: ${soundOn ? "on" : "off"}`;
+    last = performance.now();
+  }
+
+  function start() {
+    newGame();
+    Object.assign(hud, { score: -1, lives: -1, candy: -1, combo: -1, portrait: "" });
+    setMode("play");
+    updateHud();
+    tone(1, 0.01, "sine", 0.0001); // unlock audio on iOS
+  }
+
+  function gameOver() {
+    S.score = Math.floor(S.score);
+    const isBest = S.score > best;
+    if (isBest) { best = S.score; localStorage.setItem("boffy.best", best); }
+    $("oScore").textContent = S.score.toLocaleString();
+    $("oKids").textContent = S.kidsHappy;
+    $("oCombo").textContent = S.bestCombo;
+    $("oBest").textContent = isBest ? "New best score!" : `Best: ${best.toLocaleString()}`;
+    S.anim = "cry"; S.animT = 0; S.hurtT = 0; S.invulnT = 0;
+    sfx.over();
+    setMode("over");
+  }
+
+  $("playBtn").onclick = start;
+  $("againBtn").onclick = start;
+  $("pauseBtn").onclick = () => setMode("pause");
+  $("resumeBtn").onclick = () => setMode("play");
+  $("quitBtn").onclick = () => { S = null; setMode("title"); };
+  $("menuBtn").onclick = () => { S = null; setMode("title"); };
+  $("soundBtn").onclick = () => {
+    soundOn = !soundOn; localStorage.setItem("boffy.sound", soundOn ? "on" : "off");
+    $("soundBtn").textContent = `Sound: ${soundOn ? "on" : "off"}`;
+  };
+  document.addEventListener("visibilitychange", () => { if (document.hidden && mode === "play") setMode("pause"); });
+
+  // ---------------------------------------------------------------- loop
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    ctx.imageSmoothingQuality = "high";
+  }
+  addEventListener("resize", resize);
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  resize();
+  fillDomImages();
+  loadAll().then(() => { setMode("title"); requestAnimationFrame(loop); });
+
+  // for quick testing from the console
+  window.boffy = { CFG, get state() { return S; }, start };
+})();

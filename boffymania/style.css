@@ -1,0 +1,78 @@
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; background: #1d2b4f; overflow: hidden;
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; color: #18306b;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none;
+}
+#stage {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(100vw, calc(100vh * 9 / 16)); height: min(100vh, calc(100vw * 16 / 9));
+  container-type: size; overflow: hidden; background: #6fc263;
+}
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* 1cqw = 1% of the game's width, so everything scales with the game */
+#hud {
+  position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 2cqw;
+  padding: 2cqw 3cqw; background: linear-gradient(#18306bcc, #18306b00); color: #fff;
+}
+#hud[hidden], #actions[hidden], .screen[hidden] { display: none; }
+#portrait { width: 12cqw; height: 12cqw; object-fit: contain; }
+.hud-mid { flex: 1; }
+#score { font-size: 7cqw; font-weight: 800; text-shadow: 0 0.5cqw 0 #18306b; line-height: 1; }
+#combo { font-size: 3.6cqw; font-weight: 700; color: #ffe45c; min-height: 4.4cqw; }
+.hud-right { display: flex; flex-direction: column; align-items: flex-end; gap: 1cqw; }
+#lives, #candy { display: flex; gap: 0.6cqw; align-items: center; font-weight: 800; font-size: 4cqw; }
+#lives img, #candy img { width: 6cqw; height: 6cqw; object-fit: contain; }
+.icon-btn {
+  width: 10cqw; height: 10cqw; border-radius: 50%; border: 0; font-size: 3.6cqw;
+  background: #ffffff33; color: #fff; cursor: pointer;
+}
+
+#actions {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 3cqw; justify-content: center;
+  padding: 3cqw 3cqw calc(3cqw + env(safe-area-inset-bottom));
+}
+.act {
+  position: relative; flex: 1; max-width: 30cqw; aspect-ratio: 1 / 0.82; border-radius: 6cqw;
+  border: 0.8cqw solid #fff; background: #ffffffd9; box-shadow: 0 1.2cqw 0 #18306b55;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer;
+  font: inherit; font-weight: 800; font-size: 4cqw; color: #18306b; touch-action: manipulation;
+}
+.act img { width: 13cqw; height: 13cqw; object-fit: contain; pointer-events: none; }
+.act kbd { position: absolute; top: 1.5cqw; right: 2.5cqw; font-size: 2.8cqw; opacity: .5; font-family: inherit; }
+.act.pressed { transform: translateY(1cqw); box-shadow: 0 0.2cqw 0 #18306b55; }
+@media (hover: none) { .act kbd, .keys { display: none; } }
+
+.screen {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 6cqw; background: #18306b66; text-align: center;
+}
+#title { background: linear-gradient(#18306b55, #18306b00 40%, #18306b88); justify-content: flex-start; padding-top: 10cqw; }
+#over { justify-content: flex-start; padding-top: 24cqw; }
+.spacer { flex: 1; }
+.logo { width: 86cqw; filter: drop-shadow(0 1cqw 1cqw #0004); animation: bob 2s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-1.5cqw) rotate(-1deg); } }
+.panel {
+  width: 100%; background: #fffffff2; border-radius: 6cqw; padding: 5cqw; box-shadow: 0 2cqw 0 #18306b44;
+  display: flex; flex-direction: column; gap: 2.5cqw; align-items: center;
+}
+.panel p { margin: 0; font-size: 4.2cqw; line-height: 1.3; }
+.panel .small { font-size: 3.4cqw; opacity: .8; }
+.panel h2 { margin: 0; font-size: 7cqw; }
+.how { list-style: none; margin: 0; padding: 0; display: flex; gap: 5cqw; font-weight: 800; font-size: 3.8cqw; }
+.how li { display: flex; flex-direction: column; align-items: center; }
+.how img { width: 12cqw; height: 12cqw; object-fit: contain; }
+button {
+  font: inherit; font-weight: 800; font-size: 4.2cqw; color: #18306b; background: #e4ecff; border: 0;
+  border-radius: 99px; padding: 2.4cqw 6cqw; cursor: pointer;
+}
+button.big {
+  font-size: 6cqw; padding: 3cqw 14cqw; background: #2a5fd0; color: #fff; box-shadow: 0 1.2cqw 0 #18306b;
+}
+button:active { transform: translateY(0.6cqw); }
+.stats { display: flex; gap: 6cqw; }
+.stats div { display: flex; flex-direction: column; }
+.stats b { font-size: 8cqw; }
+.stats span { font-size: 3.2cqw; opacity: .7; }
+#loading { background: #18306b; color: #fff; font-size: 5cqw; }

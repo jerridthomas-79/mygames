@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#2a5fd0">
+  <title>Boffymania</title>
+  <meta name="description" content="Help Boffy the blue sloth deliver hugs, high fives and candy to every kid on the street.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game" width="540" height="960" aria-label="Boffymania game"></canvas>
+
+    <div id="hud" hidden>
+      <img id="portrait" alt="">
+      <div class="hud-mid">
+        <div id="score">0</div>
+        <div id="combo"></div>
+      </div>
+      <div class="hud-right">
+        <div id="lives"></div>
+        <div id="candy"></div>
+      </div>
+      <button id="pauseBtn" class="icon-btn" aria-label="Pause">❚❚</button>
+    </div>
+
+    <div id="actions" hidden>
+      <button class="act" data-act="hug" aria-label="Hug (1 or J)"><img data-key="icon_hug" alt=""><span>Hug</span><kbd>1</kbd></button>
+      <button class="act" data-act="five" aria-label="High five (2 or K)"><img data-key="icon_five" alt=""><span>Five</span><kbd>2</kbd></button>
+      <button class="act" data-act="candy" aria-label="Candy (3 or L)"><img data-key="icon_candy" alt=""><span>Candy</span><kbd>3</kbd></button>
+    </div>
+
+    <div id="title" class="screen">
+      <img data-key="logo" class="logo" alt="Boffymania">
+      <div class="spacer"></div>
+      <div class="panel">
+        <p>Boffy the sloth is strolling down the street. Every kid wants something!</p>
+        <ul class="how">
+          <li><img data-key="icon_hug" alt=""> Hug</li>
+          <li><img data-key="icon_five" alt=""> High five</li>
+          <li><img data-key="icon_candy" alt=""> Candy</li>
+        </ul>
+        <p class="small">Steer close to a kid and tap what they ask for. Grab candy bags, dodge cones, puddles and skateboards. Don't walk past a kid empty-handed!</p>
+        <p class="small keys">Keys: ← → to move · 1 2 3 (or J K L) to give · P to pause</p>
+        <button id="playBtn" class="big">Play</button>
+        <p id="best" class="small"></p>
+      </div>
+    </div>
+
+    <div id="pause" class="screen" hidden>
+      <div class="panel">
+        <h2>Paused</h2>
+        <button id="resumeBtn" class="big">Resume</button>
+        <button id="soundBtn">Sound: on</button>
+        <button id="quitBtn">Quit to title</button>
+      </div>
+    </div>
+
+    <div id="over" class="screen" hidden>
+      <div class="panel">
+        <h2>Boffy needs a nap</h2>
+        <div class="stats">
+          <div><b id="oScore">0</b><span>score</span></div>
+          <div><b id="oKids">0</b><span>happy kids</span></div>
+          <div><b id="oCombo">0</b><span>best combo</span></div>
+        </div>
+        <p id="oBest" class="small"></p>
+        <button id="againBtn" class="big">Play again</button>
+        <button id="menuBtn">Title</button>
+      </div>
+    </div>
+
+    <div id="loading" class="screen"><p>Loading…</p></div>
+  </div>
+
+  <script src="assets/manifest.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

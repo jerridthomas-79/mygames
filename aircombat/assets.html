@@ -33,12 +33,12 @@
 <body>
 <main>
   <h1>Aircombat Sprite Gallery</h1>
-  <p>Preview and download the sprites used in the game. <a href="./">← Back to the game</a></p>
+  <p>Preview and download the sprites used in the game. <a href="./?v=7b039db">← Back to the game</a></p>
 
   <div class="downloads">
-    <a href="aircombat-assets.zip" download>⬇ Download everything (.zip)</a>
-    <a class="alt" href="ASSETS.md" download>⬇ Asset list (.md)</a>
-    <a class="alt" href="assets.json" download>⬇ Asset list (.json)</a>
+    <a href="aircombat-assets.zip?v=7b039db" download>⬇ Download everything (.zip)</a>
+    <a class="alt" href="ASSETS.md?v=7b039db" download>⬇ Asset list (.md)</a>
+    <a class="alt" href="assets.json?v=7b039db" download>⬇ Asset list (.json)</a>
   </div>
 
   <details class="steps"><summary>Replacing a sprite</summary>
@@ -54,10 +54,10 @@
 
   <div id="list"></div>
 </main>
-<script src="assets.js"></script>
+<script src="assets.js?v=7b039db"></script>
 <script>
 (() => {
-  const { ASSETS, makePlaceholder, fullPrompt } = window.AIRCOMBAT_ASSETS;
+  const { ASSETS, makePlaceholder, fullPrompt, assetUrl } = window.AIRCOMBAT_ASSETS;
   const list = document.getElementById('list');
   const groups = [...new Set(ASSETS.map(a => a.group))];
   const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -75,7 +75,7 @@
           <b>${a.file}</b><span class="tag ph">stand-in</span>
           <div class="meta">In game <code>${a.w}×${a.h}</code> · PNG <code>${a.w * 4}×${a.h * 4}</code></div>
           <details><summary>Replacement prompt</summary><pre>${esc(p)}</pre><button>Copy prompt</button></details>
-          <a href="assets/${a.file}" download hidden>Download PNG</a>
+          <a href="${assetUrl(a.file)}" download hidden>Download PNG</a>
         </div>`;
       const img = card.querySelector('img'), tag = card.querySelector('.tag');
       img.src = makePlaceholder(a, 4).toDataURL();
@@ -85,7 +85,7 @@
         tag.textContent = 'In game'; tag.className = 'tag ok';
         card.querySelector('a').hidden = false;
       };
-      real.src = 'assets/' + a.file;
+      real.src = assetUrl(a.file);
       const btn = card.querySelector('button');
       btn.onclick = () => navigator.clipboard.writeText(p).then(() => { btn.textContent = 'Copied ✓'; setTimeout(() => btn.textContent = 'Copy prompt', 1500); });
       grid.appendChild(card);

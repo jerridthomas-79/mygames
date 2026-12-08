@@ -349,5 +349,12 @@ function fullPrompt(a) {
   return `${style}\n\nSubject: ${a.prompt}\n\nOrientation: ${a.facing}.\nImage size: ${big} pixels (aspect ratio ${a.w}:${a.h}).`;
 }
 
-window.AIRCOMBAT_ASSETS = { STYLE, ASSETS, MOUNTS, CORES, makePlaceholder, fullPrompt };
+// Use the manifest's release version for its PNGs as well.
+const version = new URL(document.currentScript.src).searchParams.get('v');
+function assetUrl(file) {
+  const path = 'assets/' + file;
+  return version ? path + '?v=' + encodeURIComponent(version) : path;
+}
+
+window.AIRCOMBAT_ASSETS = { STYLE, ASSETS, MOUNTS, CORES, makePlaceholder, fullPrompt, assetUrl };
 })();

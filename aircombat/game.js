@@ -11,7 +11,7 @@ const TURRET_RECOIL_TIME = 0.24;
 const TURRET_RECOIL_DISTANCE = 8;
 const TURRET_MUZZLE = 26;
 const WEAPON_TIME = 20;          // seconds a weapon pickup lasts
-const { ASSETS, MOUNTS, CORES, makePlaceholder } = window.AIRCOMBAT_ASSETS;
+const { ASSETS, MOUNTS, CORES, makePlaceholder, assetUrl = file => 'assets/' + file } = window.AIRCOMBAT_ASSETS;
 const params = new URLSearchParams(location.search);
 
 // ---------------- sprites ----------------
@@ -32,7 +32,7 @@ ASSETS.forEach(a => {
     SPR[a.key] = { img: im, w: a.w, h: a.h, sil: silhouette(im, a.w, a.h), custom: true };
     if (a.key === 'title_logo') drawLogo();
   };
-  im.src = 'assets/' + a.file;
+  im.src = assetUrl(a.file);
 });
 
 // ---------------- canvas ----------------
@@ -691,7 +691,7 @@ function drawTurret(t, x, y) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(t.ang + Math.PI / 2);
-  const barrelY = SPR.turret_barrel.h / 2 - TURRET_MUZZLE + kick;
+  const barrelY = (SPR.turret_barrel?.h ?? 32) / 2 - TURRET_MUZZLE + kick;
   ctx.save();
   ctx.beginPath(); ctx.rect(-5, -TURRET_MUZZLE, 10, TURRET_MUZZLE + 2); ctx.clip();
   spr('turret_barrel', 0, barrelY);

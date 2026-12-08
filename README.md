@@ -36,3 +36,25 @@ A flick-and-merge game: swipe up to slide an item across a table; two of the sam
 - Power-ups: Bomb, Upgrade, Shake, Swap (earn one every 1,500 points)
 - Pause menu, sound and vibration toggles, auto-saved game with Continue
 - Everything is in `slide-merge/game.js`; tune sizes, speeds and themes at the top of that file
+
+---
+
+# Aircombat (`aircombat/`)
+
+A vertical-scrolling WWII-era arcade shooter over the Pacific. Play at `/aircombat/` on the Pages site.
+
+- Energy bar instead of lives: it drains slowly, hits take a chunk, pickups refill it
+- Loop (barrel roll) to dodge, Thunder attack to clear the screen (costs energy)
+- Supply badges you shoot to change: Spread, Rapid, Beam, Homing, Energy, Bonus
+- Red ace squadrons drop a pickup if you down all five
+- Stages end with a boss: a giant bomber (odd stages) or a battleship (even stages); destroy the turrets first
+- Keyboard (arrows/WASD, Space fire, X loop, C thunder, P pause, M mute) or touch (drag to fly and fire)
+- Practice: `?stage=2` starts on stage 2, `?skip=69` jumps to the boss
+
+## Art assets
+Every sprite is listed in `aircombat/assets.js` and saved as a PNG in `aircombat/assets/`.
+- `aircombat/assets.html`: gallery with sizes and a ready-made image prompt for each asset
+- `aircombat/ASSETS.md` / `aircombat/assets.json`: the asset list and prompts
+- `aircombat/aircombat-assets.zip`: list + prompts + all current PNGs, to hand to ChatGPT
+
+To swap in new art, replace a PNG in `aircombat/assets/` with the same file name (4× the in-game size, transparent background, same facing direction). If you change `assets.js`, run `node aircombat/tools/export-assets.js` to refresh the list and zip (add `--png` to also rewrite the stand-in PNGs).
